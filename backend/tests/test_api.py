@@ -50,13 +50,14 @@ def gemini_reply(payload, status=200, finish="STOP", headers=None):
 class FakeGemini:
     """Queue of canned HTTP responses; records the requests it received."""
 
-    def __init__(self, *responses):
+    def __init__(self, *responses, expect_key: str = "test-key"):
         self.responses = list(responses)
         self.requests: list[dict] = []
+        self.expect_key = expect_key
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
-        self.requests.append(json.loads(request.content))
-        assert request.headers["x-goog-api-key"] == "test-key"
+        self.requests.append(json.loads(request.content) if request.content else {})
+        assert request.headers["x-goog-api-key"] == self.expect_key
         assert "key=" not in str(request.url)  # key never in the URL
         r = self.responses.pop(0)
         if isinstance(r, Exception):
@@ -91,7 +92,7 @@ def drawing() -> Image.Image:
 def test_health_without_key_reports_demo_mode():
     r = make_client(key=None).get("/api/health")
     assert r.status_code == 200
-    assert r.json()["aiAvailable"] is False and r.json()["model"] is None
+    assert r.json()["aiAvailable"] is False and r.json()["userKeys"] is True
 
 
 def test_health_with_key_does_not_leak_it():
@@ -116,7 +117,7 @@ def test_all_shared_examples_pass_backend_schema():
 def test_ai_endpoints_return_503_without_key():
     r = make_client(key=None).post("/api/analyze-sketch", json={"primitives": [{"kind": "circle", "cx": 1, "cy": 2, "r": 3}]})
     assert r.status_code == 503
-    assert "GEMINI_API_KEY" in r.json()["detail"]
+    assert "your own Gemini API key" in r.json()["detail"]
 
 
 # ------------------------------------------------------------------ analyze / generate
@@ -501,3 +502,51 @@ def test_text_prompt_spells_out_the_config_shape():
     from app.prompts import TEXT
     t = TEXT.format(prompt="x")
     assert '"position": {"x"' in t and '"operations"' in t and "never top-level x/y" in t
+
+
+# ------------------------------------------------------------------ bring your own key
+
+USER_KEY_VALUE = "AIzaUserOwnKey_1234567890abcdef"
+
+
+def test_user_key_is_used_when_the_server_has_none():
+    fake = FakeGemini(gemini_reply(PENDULUM["config"]), expect_key=USER_KEY_VALUE)
+    r = make_client(fake, key=None).post("/api/text-to-simulation", json={"text": "a pendulum"}, headers={"X-Gemini-Key": USER_KEY_VALUE})
+    assert r.status_code == 200, r.text
+    assert USER_KEY_VALUE not in r.text  # never echoed back
+
+
+def test_user_key_takes_priority_over_the_server_key():
+    fake = FakeGemini(gemini_reply(PENDULUM["config"]), expect_key=USER_KEY_VALUE)
+    r = make_client(fake).post("/api/text-to-simulation", json={"text": "a pendulum"}, headers={"X-Gemini-Key": USER_KEY_VALUE})
+    assert r.status_code == 200
+
+
+def test_user_key_does_not_leak_into_later_requests():
+    fake = FakeGemini(gemini_reply(PENDULUM["config"]), expect_key=USER_KEY_VALUE)
+    client = make_client(fake, key=None)
+    assert client.post("/api/text-to-simulation", json={"text": "a pendulum"}, headers={"X-Gemini-Key": USER_KEY_VALUE}).status_code == 200
+    r = client.post("/api/text-to-simulation", json={"text": "a pendulum"})
+    assert r.status_code == 503  # the next visitor without a key gets no AI
+
+
+def test_malformed_user_key_is_refused_before_calling_google():
+    fake = FakeGemini()
+    r = make_client(fake, key=None).post("/api/text-to-simulation", json={"text": "a pendulum"}, headers={"X-Gemini-Key": "bad key; DROP"})
+    assert r.status_code == 400 and not fake.requests
+
+
+def test_rejected_user_key_blames_the_users_key():
+    bad = httpx.Response(400, json={"error": {"status": "INVALID_ARGUMENT", "message": "API key not valid. Please pass a valid API key.", "details": [{"reason": "API_KEY_INVALID"}]}})
+    fake = FakeGemini(bad, expect_key=USER_KEY_VALUE)
+    r = make_client(fake, key=None).post("/api/text-to-simulation", json={"text": "a pendulum"}, headers={"X-Gemini-Key": USER_KEY_VALUE})
+    assert r.status_code == 503 and "Your Gemini API key was rejected" in r.json()["detail"]
+
+
+def test_verify_key_endpoint():
+    ok = make_client(FakeGemini(httpx.Response(200, json={"name": "models/x"}), expect_key=USER_KEY_VALUE), key=None)
+    assert ok.post("/api/verify-key", headers={"X-Gemini-Key": USER_KEY_VALUE}).json()["ok"] is True
+    bad = make_client(FakeGemini(httpx.Response(400, text="API_KEY_INVALID"), expect_key=USER_KEY_VALUE), key=None)
+    body = bad.post("/api/verify-key", headers={"X-Gemini-Key": USER_KEY_VALUE}).json()
+    assert body["ok"] is False and "rejected" in body["error"]
+    assert make_client(key=None).post("/api/verify-key", headers={"X-Gemini-Key": "short"}).json()["ok"] is False

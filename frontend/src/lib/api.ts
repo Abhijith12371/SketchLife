@@ -7,10 +7,49 @@ import type { Primitive } from './sketch/primitives';
 
 export interface Health {
   status: string;
+  /** Whether AI can be used right now: the server has a key, or the visitor added their own. */
   aiAvailable: boolean;
   model: string | null;
   version?: string;
+  /** Whether the server itself has a key (set by the store from the raw health answer). */
+  serverKey?: boolean;
+  /** Whether the server accepts visitors' own keys. */
+  userKeys?: boolean;
 }
+
+// ---------------------------------------------------------------- visitor's own Gemini key
+// Kept in this browser only: sessionStorage by default (gone when the tab
+// closes), or localStorage if the visitor ticks "remember". Sent to our server
+// in a header with AI requests; the server uses it for that request and never
+// stores or logs it. The sandboxed code frame has an opaque origin, so it
+// can't read either storage.
+
+const KEY_STORAGE = 's2l.geminiKey';
+let userKey: string | null = null;
+
+export function loadUserKey(): string | null {
+  try {
+    userKey = localStorage.getItem(KEY_STORAGE) ?? sessionStorage.getItem(KEY_STORAGE);
+  } catch {
+    userKey = null;
+  }
+  return userKey;
+}
+
+export function saveUserKey(key: string | null, remember = false): void {
+  userKey = key;
+  try {
+    localStorage.removeItem(KEY_STORAGE);
+    sessionStorage.removeItem(KEY_STORAGE);
+    if (key) (remember ? localStorage : sessionStorage).setItem(KEY_STORAGE, key);
+  } catch { /* storage blocked: keep it in memory for this page */ }
+}
+
+export function isKeyRemembered(): boolean {
+  try { return localStorage.getItem(KEY_STORAGE) !== null; } catch { return false; }
+}
+
+export const maskKey = (k: string) => (k.length > 10 ? `${k.slice(0, 4)}…${k.slice(-4)}` : '••••');
 
 export class ApiError extends Error {
   constructor(message: string, public status = 0, public retryable = false) {
@@ -27,7 +66,10 @@ async function request<T>(path: string, body?: unknown, timeout = TIMEOUT_MS): P
   try {
     res = await fetch(`/api${path}`, {
       method: body === undefined ? 'GET' : 'POST',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(userKey ? { 'X-Gemini-Key': userKey } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctrl.signal,
     });
@@ -44,6 +86,22 @@ async function request<T>(path: string, body?: unknown, timeout = TIMEOUT_MS): P
     throw new ApiError(msg, res.status, res.status === 429 || res.status >= 500);
   }
   return data as T;
+}
+
+/** Check a key with the server (one cheap call to Google) before saving it. */
+export async function verifyKey(key: string): Promise<{ ok: boolean; error?: string | null; model?: string }> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  try {
+    const res = await fetch('/api/verify-key', { method: 'POST', headers: { 'X-Gemini-Key': key }, signal: ctrl.signal });
+    if (res.status === 429) return { ok: false, error: 'Too many attempts. Please wait a minute.' };
+    if (!res.ok) return { ok: false, error: `The server could not check the key (${res.status}).` };
+    return await res.json();
+  } catch {
+    return { ok: false, error: 'Cannot reach the Sketch2Life server.' };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function health(): Promise<Health> {

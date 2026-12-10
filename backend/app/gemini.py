@@ -12,6 +12,7 @@ import asyncio
 import json
 import logging
 import re
+from contextvars import ContextVar
 from typing import Any, TypeVar
 
 import httpx
@@ -23,6 +24,18 @@ from .prompts import SYSTEM, validation_retry
 log = logging.getLogger("sketch2life.gemini")
 
 T = TypeVar("T", bound=BaseModel)
+
+# A visitor's own Gemini key for the current request only (sent in the
+# X-Gemini-Key header). Never stored, logged or returned.
+USER_KEY: ContextVar[str | None] = ContextVar("gemini_user_key", default=None)
+KEY_RE = re.compile(r"^[A-Za-z0-9._\-]{20,200}$")
+
+
+def _key_rejected(res: httpx.Response) -> bool:
+    if res.status_code in (401, 403):
+        return True
+    # Google answers 400 API_KEY_INVALID for a malformed or unknown key
+    return res.status_code == 400 and ("API_KEY_INVALID" in res.text or "API key not valid" in res.text)
 
 
 class AIError(Exception):
@@ -84,16 +97,42 @@ class GeminiClient:
     def available(self) -> bool:
         return self.settings.ai_available
 
+    def _key(self) -> tuple[str, bool]:
+        """The key for this request: the visitor's own, else the server's."""
+        user = USER_KEY.get()
+        if user:
+            return user, True
+        if self.settings.gemini_api_key:
+            return self.settings.gemini_api_key, False
+        raise AIUnavailable("AI is not configured on this server. Add your own Gemini API key in the app to use AI features.")
+
+    async def verify_key(self, key: str) -> str | None:
+        """Check a visitor's key with one cheap metadata call. Returns an error message, or None if it works."""
+        url = f"{self.settings.gemini_base_url}/models/{self.settings.gemini_model}"
+        try:
+            async with httpx.AsyncClient(timeout=15, transport=self._transport) as client:
+                res = await client.get(url, headers={"x-goog-api-key": key})
+        except httpx.HTTPError:
+            return "Could not reach Google to check the key. Please try again."
+        if res.status_code == 200:
+            return None
+        if _key_rejected(res):
+            return "Google rejected this API key. Check that you copied the whole key."
+        if res.status_code == 404:
+            return f"This key can't use the model {self.settings.gemini_model}."
+        if res.status_code == 429:
+            return "This key is rate-limited or out of quota right now."
+        return f"Google returned an error ({res.status_code}) while checking the key."
+
     async def generate(self, contents: list[dict[str, Any]], temperature: float = 0.2) -> str:
-        if not self.settings.gemini_api_key:
-            raise AIUnavailable("AI is not configured on the server (GEMINI_API_KEY is missing).")
+        api_key, is_user_key = self._key()
         url = f"{self.settings.gemini_base_url}/models/{self.settings.gemini_model}:generateContent"
         body = {
             "systemInstruction": {"parts": [{"text": SYSTEM}]},
             "contents": contents,
             "generationConfig": {"responseMimeType": "application/json", "temperature": temperature, "maxOutputTokens": 8192},
         }
-        headers = {"x-goog-api-key": self.settings.gemini_api_key, "Content-Type": "application/json"}
+        headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
         last_error: Exception | None = None
         attempts = 3  # Gemini's 503 "overloaded" is common and usually clears within seconds
         for attempt in range(attempts):
@@ -111,15 +150,16 @@ class GeminiClient:
 
             if res.status_code == 429:
                 retry = res.headers.get("retry-after", "20")
-                raise RateLimited("The AI service is rate-limited right now. Please wait a moment and try again.", int(retry) if retry.isdigit() else 20)
+                who = "Your Gemini key is rate-limited or out of quota" if is_user_key else "The AI service is rate-limited right now"
+                raise RateLimited(f"{who}. Please wait a moment and try again.", int(retry) if retry.isdigit() else 20)
             if res.status_code >= 500:
                 last_error = AIError(f"Gemini returned {res.status_code}")
                 log.warning("Gemini %d (attempt %d)", res.status_code, attempt + 1)
                 if attempt < attempts - 1:
                     await asyncio.sleep(1.0 + 2.0 * attempt)
                 continue
-            if res.status_code in (401, 403):
-                raise AIUnavailable("The server's Gemini API key was rejected.")
+            if _key_rejected(res):
+                raise AIUnavailable("Your Gemini API key was rejected. Check it in the AI key settings." if is_user_key else "The server's Gemini API key was rejected.")
             if res.status_code >= 400:
                 log.warning("Gemini %d: %s", res.status_code, res.text[:300])
                 raise AIError(f"The AI request failed ({res.status_code}).")

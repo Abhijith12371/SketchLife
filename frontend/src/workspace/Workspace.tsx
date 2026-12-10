@@ -12,6 +12,7 @@ import SavedDialog from './SavedDialog';
 import Sidebar from './Sidebar';
 import SimViewport from './SimViewport';
 import CodeSandbox from './CodeSandbox';
+import ApiKeyDialog from './ApiKeyDialog';
 import SketchPanel from './SketchPanel';
 
 type MobileView = 'sketch' | 'sim' | 'panel';
@@ -33,7 +34,7 @@ export function loadExample(ex: Example) {
 }
 
 export default function Workspace() {
-  const { init, health, toast, config, notify, codeSim } = useStore();
+  const { init, health, toast, config, notify, codeSim, keyDialog, setKeyDialog, userKeyMasked } = useStore();
   const [params, setParams] = useSearchParams();
   const [examples, setExamples] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -111,7 +112,7 @@ export default function Workspace() {
       {/* top nav */}
       <header className="flex h-14 shrink-0 items-center gap-1 sm:gap-2 border-b border-white/[0.06] bg-ink-900/80 px-3 backdrop-blur sm:px-4">
         <Logo />
-        <ModeBadge aiAvailable={!!health?.aiAvailable} model={health?.model ?? null} checked={!!health} />
+        <ModeBadge aiAvailable={!!health?.aiAvailable} model={health?.model ?? null} checked={!!health} ownKey={!!userKeyMasked} onClick={() => setKeyDialog(true)} />
         <div className="flex-1" />
         <button className="btn-ghost px-2.5 sm:px-3.5" onClick={() => setExamples(true)} aria-label="Examples"><BookOpen size={16} /><span className="hidden sm:inline">Examples</span></button>
         <button className="btn-ghost px-2.5 sm:px-3.5" onClick={() => setSaved(true)} aria-label="My creations"><FolderOpen size={16} /><span className="hidden md:inline">My creations</span></button>
@@ -139,21 +140,22 @@ export default function Workspace() {
       <ProcessingOverlay />
       {examples && <ExamplesDialog onClose={() => setExamples(false)} onPick={(ex) => { setExamples(false); loadExample(ex); setView('sim'); }} />}
       {saved && <SavedDialog onClose={() => setSaved(false)} />}
+      {keyDialog && <ApiKeyDialog />}
       <Toast toast={toast} />
     </div>
   );
 }
 
-function ModeBadge({ aiAvailable, model, checked }: { aiAvailable: boolean; model: string | null; checked: boolean }) {
+function ModeBadge({ aiAvailable, model, checked, ownKey, onClick }: { aiAvailable: boolean; model: string | null; checked: boolean; ownKey: boolean; onClick(): void }) {
   if (!checked) return null;
   return aiAvailable ? (
-    <span className="chip ml-1 shrink-0 whitespace-nowrap border-emerald-400/30 text-emerald-200" title="Sketches are analyzed by Google Gemini on the server.">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />AI<span className="hidden md:inline"> · {model}</span>
-    </span>
+    <button type="button" onClick={onClick} className="chip ml-1 shrink-0 cursor-pointer whitespace-nowrap border-emerald-400/30 text-emerald-200 hover:bg-emerald-400/10" title={ownKey ? 'Using your own Gemini key. Click to change or remove it.' : 'Sketches are analyzed by Google Gemini on the server. Click to use your own key instead.'}>
+      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />AI<span className="hidden md:inline"> · {model}{ownKey ? ' · your key' : ''}</span>
+    </button>
   ) : (
-    <span className="chip ml-1 shrink-0 whitespace-nowrap border-amber-400/30 text-amber-200" title="No Gemini key on the server (or the server is not running). Drawings are read by the built-in offline geometric analyzer, which understands clean labelled sketches.">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />Demo<span className="hidden md:inline"> mode · offline analyzer</span>
-    </span>
+    <button type="button" onClick={onClick} className="chip ml-1 shrink-0 cursor-pointer whitespace-nowrap border-amber-400/30 text-amber-200 hover:bg-amber-400/10" title="No AI key on the server (or the server is not running). Click to add your own Gemini key.">
+      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />Demo<span className="hidden md:inline"> mode · add your AI key</span>
+    </button>
   );
 }
 

@@ -73,6 +73,8 @@ The AI never writes code. It returns a JSON configuration that must pass a stric
 - Export the config (JSON) plus the sketch (PNG).
 - Share links that carry a compressed, validated config in the URL.
 
+**Bring your own key.** Click the **Demo** / **AI** badge in the top bar to paste your own Gemini API key. The app checks it with Google first, then keeps it in your browser only: for the tab by default, or on the device if you tick *Remember*. It's sent with your AI requests in an `X-Gemini-Key` header; the server uses it for that request only, and never stores, logs or returns it. A deployment with no server key can therefore still offer every AI feature to visitors who bring a key.
+
 **Demo mode.** Without an API key the app is fully usable. A built-in **offline geometric analyzer** reads clean, labelled vector drawings: it detects shapes, attaches labels, reads units and infers connections. An **offline text parser** handles Describe mode: it classifies the scene, reads values with units (kg, m, m/s, °, N/m, V, Ω, rpm, teeth, μ, Moon/Mars gravity) and lays the scene out. Anything it had to guess is listed under Assumptions. All 15 examples load instantly. The top bar always shows **AI · model** or **Demo**.
 
 ## Architecture
@@ -246,11 +248,11 @@ The first real responses showed problems the mock never could: the text prompt d
 
 ```bash
 cd frontend && npm test          # 66 tests (Vitest)
-cd backend  && pytest            # 51 tests (pytest, mocked Gemini)
+cd backend  && pytest            # 57 tests (pytest, mocked Gemini)
 cd frontend && npm run build     # type-check + production build
 ```
 
-All 117 tests pass. The details, including the edge cases the brief asked about, are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md):
+All 123 tests pass. The details, including the edge cases the brief asked about, are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md):
 - clear, messy and unlabeled sketches;
 - empty canvas, blank and blurry photos;
 - unsupported topics and ambiguous connections;

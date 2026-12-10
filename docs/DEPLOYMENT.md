@@ -8,7 +8,7 @@ The repository has a `Dockerfile` and a `render.yaml` Blueprint.
 
 1. Push the project to GitHub or GitLab (`.env` is git-ignored; never commit it).
 2. In Render: **New → Blueprint**, then pick the repository. Render reads `render.yaml` and creates one web service, `sketch2life` (Docker, free plan, health check `/api/health`).
-3. When asked, paste your Gemini key into **GEMINI_API_KEY**. It is stored only in Render's environment settings.
+3. When asked, paste your Gemini key into **GEMINI_API_KEY**. It is stored only in Render's environment settings. You can also leave it empty: the site then runs in demo mode, and visitors can add their own key from the badge in the top bar.
 4. Wait for the build (about 3–5 minutes). Open `https://<service>.onrender.com`. The top bar should show **AI · gemini-3.5-flash-lite**.
 
 Notes:
@@ -49,6 +49,7 @@ Without a reachable API, the frontend still works in demo mode.
 ## Production checklist
 
 - [ ] `GEMINI_API_KEY` is stored as a platform secret. It is only read on the server and never returned by any endpoint.
+- [ ] Visitors' own keys (`X-Gemini-Key` header) are used per request only. Don't add request-header logging at a proxy in front of the app, or it would record them.
 - [ ] `CORS_ORIGINS` is limited to your domain(s), in option B.
 - [ ] `RATE_LIMIT_PER_MINUTE` is tuned. The limiter is per process: for several instances, add a shared limiter (e.g. Redis) or an API-gateway rule.
 - [ ] HTTPS is terminated at the platform or load balancer. Camera capture requires a secure context.

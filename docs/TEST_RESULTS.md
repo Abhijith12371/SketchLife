@@ -5,7 +5,7 @@ Run on 10 December 2026 on Windows 11, Node 20+, Python 3.10 venv.
 | Suite | Command | Result |
 |---|---|---|
 | Frontend unit and integration (Vitest) | `cd frontend && npm test` | **66 / 66 passed** (13 for text → simulation, 14 for custom models and the expression language, 4 for the code sandbox) |
-| Backend API (pytest, mocked Gemini transport) | `cd backend && pytest` | **51 / 51 passed** (4 for `/api/text-to-simulation`, 6 for custom models, 4 for experimental code mode, 2 from real Gemini output) |
+| Backend API (pytest, mocked Gemini transport) | `cd backend && pytest` | **57 / 57 passed** (4 for `/api/text-to-simulation`, 6 for custom models, 4 for experimental code mode, 2 from real Gemini output, 6 for visitors' own keys) |
 | Type-check + production build | `cd frontend && npm run build` | passes |
 | Manual browser run, demo mode | Vite dev server + backend without a key | workflow verified (see below) |
 | Manual browser run, AI code path | backend pointed at `scripts/stub_gemini.py` | workflow verified (see below) |
@@ -100,6 +100,18 @@ Run on 10 December 2026 on Windows 11, Node 20+, Python 3.10 venv.
 - Code that calls `fetch`: stopped with "fetch is not a function". The overlay says nothing outside the sandbox was affected.
 - Code with `while (true) {}` in `update`: the watchdog shut the worker down with "stopped responding (probably an endless loop)". The app stayed responsive throughout.
 - Close returned to normal mode.
+
+## Visitors' own keys
+
+| Check | Result |
+|---|---|
+| Server with no key, request without a key | 503 "Add your own Gemini API key in the app" |
+| Same server, a real key checked via `/api/verify-key` | `ok: true` |
+| Same server, a real Gemini request with the key in `X-Gemini-Key` | built "Free Fall from 20 Meters" |
+| The next request without a key | 503 again, so the key never carries over (also a unit test) |
+| Server log after these requests | contains the key **0** times |
+| Made-up key in the dialog | "Google rejected this API key…"; nothing saved to local or session storage |
+| Malformed key, rejected user key, user key overriding the server key | covered by unit tests |
 
 ## Real Gemini runs (10 December 2026, `gemini-3.5-flash-lite`)
 

@@ -60,7 +60,7 @@ export default function SketchPanel() {
   const [hist, setHist] = useState({ undo: false, redo: false });
   const [empty, setEmpty] = useState(true);
   const [camera, setCamera] = useState(false);
-  const { prompt, setPrompt, bringToLife, busy, notify, markSketchDirty, sketchDirty, config, health, inputMode, setInputMode, description, setDescription, describe, generateCode } = useStore();
+  const { prompt, setPrompt, bringToLife, busy, notify, markSketchDirty, sketchDirty, config, health, inputMode, setInputMode, description, setDescription, describe, generateCode, setKeyDialog } = useStore();
 
   useEffect(() => {
     const ctl = new SketchController(canvasRef.current!, hostRef.current!, {
@@ -251,6 +251,11 @@ export default function SketchPanel() {
             {health?.aiAvailable && (
               <button type="button" className="mt-1.5 text-[11px] text-amber-300/80 underline-offset-2 hover:text-amber-200 hover:underline disabled:opacity-50" disabled={busy || description.trim().length < 3} onClick={() => void generateCode(description)}>
                 Or let the AI write it as code (experimental, sandboxed)
+              </button>
+            )}
+            {health && !health.aiAvailable && (
+              <button type="button" className="mt-1.5 text-[11px] text-violet-300/90 underline-offset-2 hover:text-violet-200 hover:underline" onClick={() => setKeyDialog(true)}>
+                Demo mode understands common scenes. Add your own Gemini key to describe anything →
               </button>
             )}
           </form>

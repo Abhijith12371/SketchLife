@@ -6,7 +6,7 @@ import { CODE_STAGES, STAGES, TEXT_STAGES, useStore } from '../store';
 import { loadExample } from './Workspace';
 
 export default function ProcessingOverlay() {
-  const { processing, clarification, answerClarification, dismissProcessing, unsupported, closeUnsupported, bringToLife, describe, inputMode, health, generateCode } = useStore();
+  const { processing, clarification, answerClarification, dismissProcessing, unsupported, closeUnsupported, bringToLife, describe, inputMode, health, generateCode, setKeyDialog } = useStore();
   const [answer, setAnswer] = useState('');
 
   if (unsupported) {
@@ -26,11 +26,10 @@ export default function ProcessingOverlay() {
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button
             className="btn-outline border-amber-400/40 text-xs text-amber-100 hover:bg-amber-400/10 disabled:opacity-50"
-            disabled={!health?.aiAvailable}
-            title={health?.aiAvailable ? 'The AI writes this simulation as code; it runs in an isolated sandbox.' : 'Needs an AI key on the server.'}
-            onClick={() => void generateCode()}
+            title={health?.aiAvailable ? 'The AI writes this simulation as code; it runs in an isolated sandbox.' : 'Needs a Gemini API key: add your own.'}
+            onClick={() => (health?.aiAvailable ? void generateCode() : setKeyDialog(true))}
           >
-            <FlaskConical size={14} /> {health?.aiAvailable ? 'Let the AI write it as code (experimental)' : 'AI code mode needs an API key'}
+            <FlaskConical size={14} /> {health?.aiAvailable ? 'Let the AI write it as code (experimental)' : 'Add your AI key for more options'}
           </button>
           {EXAMPLES.slice(0, 3).map((ex) => <button key={ex.id} className="btn-ghost text-xs" onClick={() => { closeUnsupported(); loadExample(ex); }}>Try “{ex.title}”</button>)}
           <button className="btn-primary" onClick={closeUnsupported}>{inputMode === 'describe' ? 'Edit description' : 'Back to drawing'}</button>

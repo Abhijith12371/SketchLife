@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import __version__
 from .config import Settings, get_settings
-from .gemini import AIError, AIInvalidResponse, GeminiClient, RateLimited
+from .gemini import KEY_RE, USER_KEY, AIError, AIInvalidResponse, GeminiClient, RateLimited
 from .images import ImageError, ImageInfo, decode_data_url
 from .modify import apply_operations
 from .prompts import ANALYZE, CODE, EXPLAIN, GENERATE, MODIFY, TEXT, as_json
@@ -106,7 +106,18 @@ def create_app(settings: Settings | None = None, gemini: GeminiClient | None = N
     async def image_error(_: Request, exc: ImageError):
         return JSONResponse({"detail": str(exc)}, status_code=422)
 
-    ai = [Depends(limiter)]
+    async def user_key(request: Request) -> None:
+        """Use the visitor's own Gemini key for this request, if they sent one."""
+        key = request.headers.get("x-gemini-key", "").strip()
+        if not key:
+            return
+        if not KEY_RE.match(key):
+            raise HTTPException(400, "That doesn't look like a Gemini API key.")
+        USER_KEY.set(key)
+
+    # async dependency: runs in the request's own task, so the context variable
+    # is visible to the route and never leaks into other requests
+    ai = [Depends(limiter), Depends(user_key)]
 
     # -------------------------------------------------------------- helpers
 
@@ -126,9 +137,18 @@ def create_app(settings: Settings | None = None, gemini: GeminiClient | None = N
         return {
             "status": "ok",
             "aiAvailable": gemini.available,
-            "model": settings.gemini_model if gemini.available else None,
+            "model": settings.gemini_model,
+            "userKeys": True,  # visitors may bring their own Gemini key
             "version": __version__,
         }
+
+    @app.post("/api/verify-key", dependencies=[Depends(limiter)])
+    async def verify_key(request: Request):
+        key = request.headers.get("x-gemini-key", "").strip()
+        if not KEY_RE.match(key):
+            return {"ok": False, "error": "That doesn't look like a Gemini API key."}
+        error = await gemini.verify_key(key)
+        return {"ok": error is None, "error": error, "model": settings.gemini_model}
 
     @app.get("/api/examples")
     async def examples():

@@ -31,6 +31,12 @@ export const TEXT_STAGES = [
   'Bringing your idea to life',
 ] as const;
 
+/** AI is usable if the server has a key or the visitor brought one (and the server is reachable). */
+function effectiveHealth(server: Health, hasUserKey: boolean): Health {
+  const reachable = server.status === 'ok';
+  return { ...server, serverKey: server.aiAvailable, aiAvailable: server.aiAvailable || (hasUserKey && reachable && server.userKeys !== false) };
+}
+
 export const CODE_STAGES = [
   'Reading your description',
   'AI is writing the simulation code',
@@ -68,6 +74,11 @@ export interface LogEntry {
 
 interface State {
   health: Health | null;
+  /** The server's own health answer, before the visitor's key is taken into account. */
+  serverHealth: Health | null;
+  /** Masked form of the visitor's own Gemini key (the key itself stays in lib/api). */
+  userKeyMasked: string | null;
+  keyDialog: boolean;
   config: SimulationConfig | null;
   original: SimulationConfig | null;
   analysis: SketchAnalysis | null;
@@ -98,6 +109,8 @@ interface State {
   lastRequest: string;
 
   init(): Promise<void>;
+  setUserKey(key: string | null, remember?: boolean): void;
+  setKeyDialog(open: boolean): void;
   bringToLife(clarification?: string): Promise<void>;
   answerClarification(answer: string | null): Promise<void>;
   loadConfig(config: SimulationConfig, opts?: { analysis?: SketchAnalysis | null; log?: string; origin?: 'sketch' | 'text' }): void;
@@ -256,6 +269,9 @@ export const useStore = create<State>((set, get) => {
 
   return {
     health: null,
+    serverHealth: null,
+    userKeyMasked: null,
+    keyDialog: false,
     config: null,
     original: null,
     analysis: null,
@@ -392,7 +408,20 @@ export const useStore = create<State>((set, get) => {
     },
 
     async init() {
-      set({ health: await api.health() });
+      const key = api.loadUserKey();
+      const server = await api.health();
+      set({ serverHealth: server, userKeyMasked: key ? api.maskKey(key) : null, health: effectiveHealth(server, !!key) });
+    },
+
+    setUserKey(key, remember = false) {
+      api.saveUserKey(key, remember);
+      const server = get().serverHealth;
+      set({ userKeyMasked: key ? api.maskKey(key) : null, health: server ? effectiveHealth(server, !!key) : null });
+      log('build', key ? `Using your own Gemini key (${api.maskKey(key)})${remember ? ', remembered on this device' : ' for this tab'}` : 'Removed your Gemini key');
+    },
+
+    setKeyDialog(open) {
+      set({ keyDialog: open });
     },
 
     async bringToLife() {
