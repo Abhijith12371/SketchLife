@@ -1,0 +1,17 @@
+# Render Blueprint: New > Blueprint > pick this repository.
+# Render asks for GEMINI_API_KEY when the Blueprint is created (sync: false = never stored in the repo).
+services:
+  - type: web
+    name: sketch2life
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "20"

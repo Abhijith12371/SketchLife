@@ -1,0 +1,3774 @@
+{
+ "version": 1,
+ "examples": [
+  {
+   "id": "pendulum",
+   "title": "Simple pendulum",
+   "category": "physics",
+   "description": "A 2 kg bob on a rigid rod hanging from the ceiling.",
+   "expectedBehavior": "The bob swings back and forth with a period close to 2π√(L/g) ≈ 3.2 s.",
+   "prompt": "Make the pendulum swing",
+   "sketch": [
+    {
+     "kind": "rect",
+     "x": 300,
+     "y": 70,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "kind": "text",
+     "x": 520,
+     "y": 66,
+     "text": "ceiling"
+    },
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 400,
+       "y": 86
+      },
+      {
+       "x": 520,
+       "y": 282
+      }
+     ]
+    },
+    {
+     "kind": "circle",
+     "cx": 530,
+     "cy": 300,
+     "r": 26
+    },
+    {
+     "kind": "text",
+     "x": 572,
+     "y": 302,
+     "text": "2 kg"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Simple pendulum",
+    "simulationType": "physics",
+    "description": "A 2 kg bob on a 2.5 m rigid rod swinging under gravity.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "ceiling",
+      "type": "wall",
+      "label": "ceiling",
+      "position": {
+       "x": 400,
+       "y": 78
+      },
+      "width": 200,
+      "height": 16,
+      "isStatic": true
+     },
+     {
+      "id": "pivot",
+      "type": "anchor",
+      "label": "pivot",
+      "position": {
+       "x": 400,
+       "y": 86
+      }
+     },
+     {
+      "id": "bob",
+      "type": "circle",
+      "label": "bob (2 kg)",
+      "position": {
+       "x": 530,
+       "y": 300
+      },
+      "radius": 26,
+      "mass": 2,
+      "restitution": 0.2,
+      "friction": 0.1
+     }
+    ],
+    "connections": [
+     {
+      "type": "rod",
+      "from": "pivot",
+      "to": "bob",
+      "length": 250
+     }
+    ],
+    "parameters": {
+     "gravity": 9.81,
+     "damping": 0.001,
+     "pixelsPerMeter": 100,
+     "showTrails": true
+    },
+    "assumptions": [
+     "The rod is massless and perfectly rigid.",
+     "Air resistance is approximated by a small linear damping term.",
+     "100 px on screen = 1 m."
+    ],
+    "ambiguities": [],
+    "explanation": "Gravity pulls the bob down while the rod keeps it at a fixed distance from the pivot. Whenever the bob is displaced sideways, the component of gravity along its arc pushes it back toward the lowest point, so it overshoots and oscillates. For small angles the motion is simple harmonic and the period depends only on the length and gravity — not on the mass.",
+    "principles": [
+     {
+      "name": "Period of a simple pendulum",
+      "formula": "T = 2π √(L / g)",
+      "description": "With L = 2.5 m and g = 9.81 m/s², T ≈ 3.17 s (small-angle approximation; this swing starts at ~31°, so the real period is ~2% longer)."
+     },
+     {
+      "name": "Conservation of energy",
+      "formula": "mgh = ½mv²",
+      "description": "Potential energy at the ends of the swing becomes kinetic energy at the bottom."
+     }
+    ],
+    "suggestedExperiments": [
+     "Double the mass — does the period change?",
+     "Shorten the rod to 1 m and time ten swings.",
+     "Set gravity to the Moon's 1.62 m/s²."
+    ],
+    "whatIf": [
+     {
+      "question": "What if Earth's gravity doubled?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "gravity",
+        "value": 19.62
+       }
+      ],
+      "prediction": "The period shrinks by a factor of √2, from about 3.2 s to about 2.2 s."
+     },
+     {
+      "question": "What if the pendulum were longer?",
+      "operations": [
+       {
+        "op": "update_connection",
+        "from": "pivot",
+        "to": "bob",
+        "changes": {
+         "length": 400
+        }
+       }
+      ],
+      "prediction": "A 4 m rod gives T ≈ 2π√(4/9.81) ≈ 4.0 s — slower swings."
+     },
+     {
+      "question": "What if the bob were 5× heavier?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "bob",
+        "changes": {
+         "mass": 10
+        }
+       }
+      ],
+      "prediction": "Nothing changes: the period of a pendulum does not depend on its mass."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "ceiling",
+      "kind": "rectangle",
+      "confidence": 0.95,
+      "objectId": "ceiling"
+     },
+     {
+      "label": "string / rod",
+      "kind": "line",
+      "confidence": 0.9
+     },
+     {
+      "label": "bob, 2 kg",
+      "kind": "circle",
+      "confidence": 0.95,
+      "objectId": "bob"
+     }
+    ],
+    "confidence": 0.95,
+    "fidelity": "approximate",
+    "source": "example"
+   }
+  },
+  {
+   "id": "bouncing-balls",
+   "title": "Bouncing balls",
+   "category": "physics",
+   "description": "Three balls with different bounciness dropped onto the floor.",
+   "expectedBehavior": "Each ball bounces lower than before; the rubber ball keeps bouncing longest.",
+   "prompt": "Drop the balls on the floor",
+   "sketch": [
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 60,
+       "y": 540
+      },
+      {
+       "x": 740,
+       "y": 540
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 650,
+     "y": 570,
+     "text": "floor"
+    },
+    {
+     "kind": "circle",
+     "cx": 200,
+     "cy": 120,
+     "r": 30
+    },
+    {
+     "kind": "text",
+     "x": 200,
+     "y": 70,
+     "text": "rubber"
+    },
+    {
+     "kind": "circle",
+     "cx": 400,
+     "cy": 200,
+     "r": 24
+    },
+    {
+     "kind": "text",
+     "x": 400,
+     "y": 158,
+     "text": "tennis"
+    },
+    {
+     "kind": "circle",
+     "cx": 600,
+     "cy": 100,
+     "r": 20
+    },
+    {
+     "kind": "text",
+     "x": 600,
+     "y": 62,
+     "text": "clay"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Bouncing balls",
+    "simulationType": "physics",
+    "description": "Three balls with different coefficients of restitution falling onto a floor.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "floor",
+      "type": "ground",
+      "label": "floor",
+      "position": {
+       "x": 400,
+       "y": 550
+      },
+      "width": 700,
+      "height": 20,
+      "isStatic": true
+     },
+     {
+      "id": "rubber",
+      "type": "circle",
+      "label": "rubber ball",
+      "position": {
+       "x": 200,
+       "y": 120
+      },
+      "radius": 30,
+      "mass": 0.6,
+      "restitution": 0.9,
+      "color": "#a78bfa"
+     },
+     {
+      "id": "tennis",
+      "type": "circle",
+      "label": "tennis ball",
+      "position": {
+       "x": 400,
+       "y": 200
+      },
+      "radius": 24,
+      "mass": 0.06,
+      "restitution": 0.7,
+      "color": "#22d3ee"
+     },
+     {
+      "id": "clay",
+      "type": "circle",
+      "label": "clay ball",
+      "position": {
+       "x": 600,
+       "y": 100
+      },
+      "radius": 20,
+      "mass": 0.4,
+      "restitution": 0.15,
+      "color": "#f59e0b"
+     }
+    ],
+    "connections": [],
+    "parameters": {
+     "gravity": 9.81,
+     "damping": 0,
+     "pixelsPerMeter": 100
+    },
+    "assumptions": [
+     "Balls are rigid spheres; the energy lost per bounce is set by the coefficient of restitution.",
+     "No air resistance."
+    ],
+    "ambiguities": [],
+    "explanation": "All three balls fall with the same acceleration regardless of mass. When they hit the floor, part of their kinetic energy is lost. The coefficient of restitution e is the ratio of speed after the bounce to speed before it, so each bounce reaches e² of the previous height.",
+    "principles": [
+     {
+      "name": "Free fall",
+      "formula": "h = ½ g t²",
+      "description": "Every ball accelerates at g = 9.81 m/s² regardless of its mass."
+     },
+     {
+      "name": "Coefficient of restitution",
+      "formula": "h₂ = e² · h₁",
+      "description": "Rubber (e = 0.9) keeps 81% of its height per bounce; clay (e = 0.15) keeps only 2%."
+     }
+    ],
+    "suggestedExperiments": [
+     "Drag a ball higher and let go.",
+     "Turn gravity to zero, then throw a ball.",
+     "Set the clay ball's restitution to 1 for a perfectly elastic bounce."
+    ],
+    "whatIf": [
+     {
+      "question": "What if the floor were perfectly elastic?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "clay",
+        "changes": {
+         "restitution": 1
+        }
+       },
+       {
+        "op": "update_object",
+        "id": "tennis",
+        "changes": {
+         "restitution": 1
+        }
+       }
+      ],
+      "prediction": "Those balls keep bouncing back to (almost) their starting height forever."
+     },
+     {
+      "question": "What if we were on the Moon?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "gravity",
+        "value": 1.62
+       }
+      ],
+      "prediction": "Balls fall about 2.5× more slowly, but bounce to the same relative heights."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "floor",
+      "kind": "line",
+      "confidence": 0.95,
+      "objectId": "floor"
+     },
+     {
+      "label": "rubber ball",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "rubber"
+     },
+     {
+      "label": "tennis ball",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "tennis"
+     },
+     {
+      "label": "clay ball",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "clay"
+     }
+    ],
+    "confidence": 0.9,
+    "fidelity": "approximate",
+    "source": "example"
+   }
+  },
+  {
+   "id": "projectile",
+   "title": "Projectile motion",
+   "category": "physics",
+   "description": "A ball launched at 15 m/s and 45° toward a target.",
+   "expectedBehavior": "The ball follows a parabola and lands ~23 m away, near the target.",
+   "prompt": "Launch the ball along the arrow",
+   "sketch": [
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 40,
+       "y": 540
+      },
+      {
+       "x": 760,
+       "y": 540
+      }
+     ]
+    },
+    {
+     "kind": "circle",
+     "cx": 80,
+     "cy": 526,
+     "r": 12
+    },
+    {
+     "kind": "arrow",
+     "points": [
+      {
+       "x": 92,
+       "y": 514
+      },
+      {
+       "x": 172,
+       "y": 434
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 200,
+     "y": 420,
+     "text": "15 m/s @ 45°"
+    },
+    {
+     "kind": "rect",
+     "x": 520,
+     "y": 470,
+     "w": 40,
+     "h": 70
+    },
+    {
+     "kind": "text",
+     "x": 540,
+     "y": 456,
+     "text": "target"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Projectile motion",
+    "simulationType": "physics",
+    "description": "A ball launched at 15 m/s and 45° above the horizontal.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "ground",
+      "type": "ground",
+      "label": "ground",
+      "position": {
+       "x": 400,
+       "y": 550
+      },
+      "width": 780,
+      "height": 20,
+      "isStatic": true
+     },
+     {
+      "id": "ball",
+      "type": "circle",
+      "label": "ball",
+      "position": {
+       "x": 80,
+       "y": 526
+      },
+      "radius": 12,
+      "mass": 0.5,
+      "restitution": 0.3,
+      "velocity": {
+       "x": 10.61,
+       "y": -10.61
+      },
+      "color": "#22d3ee"
+     },
+     {
+      "id": "target",
+      "type": "box",
+      "label": "target",
+      "position": {
+       "x": 540,
+       "y": 505
+      },
+      "width": 40,
+      "height": 70,
+      "mass": 3,
+      "friction": 0.6
+     }
+    ],
+    "connections": [],
+    "parameters": {
+     "gravity": 9.81,
+     "damping": 0,
+     "pixelsPerMeter": 20,
+     "showTrails": true
+    },
+    "assumptions": [
+     "No air resistance, so the path is a perfect parabola.",
+     "20 px on screen = 1 m, so the canvas is 40 m wide."
+    ],
+    "ambiguities": [],
+    "explanation": "Once launched, the only force is gravity, which acts vertically. The horizontal velocity stays constant while the vertical velocity changes at 9.81 m/s² — together they trace a parabola. A 45° launch gives the maximum range on flat ground.",
+    "principles": [
+     {
+      "name": "Range on level ground",
+      "formula": "R = v² sin(2θ) / g",
+      "description": "With v = 15 m/s and θ = 45°, R ≈ 22.9 m (≈ 459 px)."
+     },
+     {
+      "name": "Independent components",
+      "formula": "x = v cosθ · t,  y = v sinθ · t − ½ g t²",
+      "description": "Horizontal and vertical motion are independent of each other."
+     }
+    ],
+    "suggestedExperiments": [
+     "Change the launch speed in the properties panel.",
+     "Try a 30° and a 60° launch with the same speed — they land in the same spot.",
+     "Add air resistance with the damping slider."
+    ],
+    "whatIf": [
+     {
+      "question": "What if we launched at 20 m/s?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "ball",
+        "changes": {
+         "velocity": {
+          "x": 14.14,
+          "y": -14.14
+         }
+        }
+       }
+      ],
+      "prediction": "Range grows with v²: about 40.8 m, so the ball flies past the target."
+     },
+     {
+      "question": "What if there were air resistance?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "damping",
+        "value": 0.02
+       }
+      ],
+      "prediction": "The path is no longer symmetric — the ball falls more steeply and lands short of the target."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "ground",
+      "kind": "line",
+      "confidence": 0.95,
+      "objectId": "ground"
+     },
+     {
+      "label": "ball",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "ball"
+     },
+     {
+      "label": "launch velocity 15 m/s @ 45°",
+      "kind": "arrow",
+      "confidence": 0.85
+     },
+     {
+      "label": "target",
+      "kind": "rectangle",
+      "confidence": 0.9,
+      "objectId": "target"
+     }
+    ],
+    "confidence": 0.9,
+    "fidelity": "approximate",
+    "source": "example"
+   }
+  },
+  {
+   "id": "spring",
+   "title": "Spring oscillator",
+   "category": "physics",
+   "description": "A 1 kg block hanging from a spring with k = 20 N/m.",
+   "expectedBehavior": "The block bobs up and down with a period of 2π√(m/k) ≈ 1.4 s, slowly settling.",
+   "prompt": "Let the block bounce on the spring",
+   "sketch": [
+    {
+     "kind": "rect",
+     "x": 300,
+     "y": 60,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "kind": "path",
+     "points": [
+      {
+       "x": 400,
+       "y": 76
+      },
+      {
+       "x": 420,
+       "y": 92
+      },
+      {
+       "x": 380,
+       "y": 112
+      },
+      {
+       "x": 420,
+       "y": 132
+      },
+      {
+       "x": 380,
+       "y": 152
+      },
+      {
+       "x": 420,
+       "y": 172
+      },
+      {
+       "x": 380,
+       "y": 192
+      },
+      {
+       "x": 420,
+       "y": 212
+      },
+      {
+       "x": 380,
+       "y": 232
+      },
+      {
+       "x": 400,
+       "y": 250
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 470,
+     "y": 160,
+     "text": "k = 20 N/m"
+    },
+    {
+     "kind": "rect",
+     "x": 370,
+     "y": 250,
+     "w": 60,
+     "h": 60
+    },
+    {
+     "kind": "text",
+     "x": 470,
+     "y": 284,
+     "text": "1 kg"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Spring oscillator",
+    "simulationType": "physics",
+    "description": "A 1 kg block on a vertical spring (k = 20 N/m).",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "ceiling",
+      "type": "wall",
+      "label": "ceiling",
+      "position": {
+       "x": 400,
+       "y": 68
+      },
+      "width": 200,
+      "height": 16,
+      "isStatic": true
+     },
+     {
+      "id": "hook",
+      "type": "anchor",
+      "label": "hook",
+      "position": {
+       "x": 400,
+       "y": 76
+      }
+     },
+     {
+      "id": "block",
+      "type": "box",
+      "label": "block (1 kg)",
+      "position": {
+       "x": 400,
+       "y": 280
+      },
+      "width": 60,
+      "height": 60,
+      "mass": 1
+     }
+    ],
+    "connections": [
+     {
+      "type": "spring",
+      "from": "hook",
+      "to": "block",
+      "length": 150,
+      "stiffness": 20,
+      "damping": 0.15
+     }
+    ],
+    "parameters": {
+     "gravity": 9.81,
+     "damping": 0,
+     "pixelsPerMeter": 100
+    },
+    "assumptions": [
+     "The spring is massless and obeys Hooke's law.",
+     "A small damping coefficient (0.15 N·s/m) represents internal friction."
+    ],
+    "ambiguities": [],
+    "explanation": "The spring pulls back with a force proportional to how far it is stretched (Hooke's law). Gravity stretches it to an equilibrium point mg/k below its natural length; any extra displacement makes the block oscillate around that point.",
+    "principles": [
+     {
+      "name": "Hooke's law",
+      "formula": "F = −k x",
+      "description": "The restoring force grows linearly with stretch."
+     },
+     {
+      "name": "Period of a mass–spring system",
+      "formula": "T = 2π √(m / k)",
+      "description": "With m = 1 kg and k = 20 N/m, T ≈ 1.40 s — independent of gravity."
+     },
+     {
+      "name": "Equilibrium stretch",
+      "formula": "x₀ = m g / k",
+      "description": "≈ 0.49 m (49 px) below the spring's natural length."
+     }
+    ],
+    "suggestedExperiments": [
+     "Quadruple the mass — the period should double.",
+     "Set gravity to zero: the period stays the same.",
+     "Increase the damping to see the oscillation die out."
+    ],
+    "whatIf": [
+     {
+      "question": "What if the block were 4× heavier?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "block",
+        "changes": {
+         "mass": 4
+        }
+       }
+      ],
+      "prediction": "T = 2π√(4/20) ≈ 2.8 s — twice as slow, and it hangs lower."
+     },
+     {
+      "question": "What if the spring were stiffer?",
+      "operations": [
+       {
+        "op": "update_connection",
+        "from": "hook",
+        "to": "block",
+        "changes": {
+         "stiffness": 80
+        }
+       }
+      ],
+      "prediction": "With k = 80 N/m the period halves to about 0.7 s."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "ceiling",
+      "kind": "rectangle",
+      "confidence": 0.9,
+      "objectId": "ceiling"
+     },
+     {
+      "label": "spring (k = 20 N/m)",
+      "kind": "zigzag",
+      "confidence": 0.85
+     },
+     {
+      "label": "block, 1 kg",
+      "kind": "rectangle",
+      "confidence": 0.9,
+      "objectId": "block"
+     }
+    ],
+    "confidence": 0.9,
+    "fidelity": "approximate",
+    "source": "example"
+   }
+  },
+  {
+   "id": "inclined-plane",
+   "title": "Inclined plane",
+   "category": "physics",
+   "description": "A block on a 26.6° ramp with friction coefficient 0.3.",
+   "expectedBehavior": "Because tan θ = 0.5 > μ = 0.3, the block slides down with a ≈ 1.75 m/s².",
+   "prompt": "Does the block slide?",
+   "sketch": [
+    {
+     "kind": "polygon",
+     "points": [
+      {
+       "x": 100,
+       "y": 520
+      },
+      {
+       "x": 600,
+       "y": 520
+      },
+      {
+       "x": 100,
+       "y": 270
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 40,
+       "y": 520
+      },
+      {
+       "x": 760,
+       "y": 520
+      }
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 207,
+     "y": 304,
+     "w": 50,
+     "h": 30,
+     "angle": 26.57
+    },
+    {
+     "kind": "text",
+     "x": 330,
+     "y": 330,
+     "text": "μ = 0.3"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Inclined plane",
+    "simulationType": "physics",
+    "description": "A block resting on a 26.6° incline with a friction coefficient of 0.3.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "floor",
+      "type": "ground",
+      "label": "floor",
+      "position": {
+       "x": 400,
+       "y": 530
+      },
+      "width": 760,
+      "height": 20,
+      "isStatic": true
+     },
+     {
+      "id": "ramp",
+      "type": "polygon",
+      "label": "ramp",
+      "position": {
+       "x": 266.67,
+       "y": 436.67
+      },
+      "vertices": [
+       {
+        "x": -166.67,
+        "y": 83.33
+       },
+       {
+        "x": 333.33,
+        "y": 83.33
+       },
+       {
+        "x": -166.67,
+        "y": -166.67
+       }
+      ],
+      "isStatic": true,
+      "friction": 0.3
+     },
+     {
+      "id": "block",
+      "type": "box",
+      "label": "block",
+      "position": {
+       "x": 231.7,
+       "y": 319.1
+      },
+      "width": 50,
+      "height": 30,
+      "angle": 26.57,
+      "mass": 2,
+      "friction": 0.3
+     }
+    ],
+    "connections": [],
+    "parameters": {
+     "gravity": 9.81,
+     "damping": 0,
+     "pixelsPerMeter": 100
+    },
+    "assumptions": [
+     "Static and kinetic friction are treated as equal (μ = 0.3).",
+     "The physics engine's friction model approximates Coulomb friction."
+    ],
+    "ambiguities": [],
+    "explanation": "Gravity can be split into a part pushing the block into the ramp (mg cos θ) and a part pulling it down the slope (mg sin θ). Friction can resist at most μ·mg cos θ. The block slides only when tan θ is greater than μ.",
+    "principles": [
+     {
+      "name": "Sliding condition",
+      "formula": "tan θ > μ",
+      "description": "tan 26.6° = 0.5, which is larger than μ = 0.3, so the block slides."
+     },
+     {
+      "name": "Acceleration along the slope",
+      "formula": "a = g (sin θ − μ cos θ)",
+      "description": "a ≈ 9.81 × (0.447 − 0.3 × 0.894) ≈ 1.75 m/s²."
+     }
+    ],
+    "suggestedExperiments": [
+     "Raise friction to 0.6 and see whether the block stays put.",
+     "Set friction to 0 for a frictionless slide (a = g sin θ ≈ 4.4 m/s²)."
+    ],
+    "whatIf": [
+     {
+      "question": "What if there were no friction?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "block",
+        "changes": {
+         "friction": 0
+        }
+       },
+       {
+        "op": "update_object",
+        "id": "ramp",
+        "changes": {
+         "friction": 0
+        }
+       }
+      ],
+      "prediction": "The block accelerates at g sin θ ≈ 4.4 m/s², about 2.5× faster."
+     },
+     {
+      "question": "What if friction were 0.6?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "block",
+        "changes": {
+         "friction": 0.6
+        }
+       },
+       {
+        "op": "update_object",
+        "id": "ramp",
+        "changes": {
+         "friction": 0.6
+        }
+       }
+      ],
+      "prediction": "Now μ > tan θ, so friction can hold the block still."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "ramp",
+      "kind": "triangle",
+      "confidence": 0.9,
+      "objectId": "ramp"
+     },
+     {
+      "label": "block",
+      "kind": "rectangle",
+      "confidence": 0.9,
+      "objectId": "block"
+     },
+     {
+      "label": "μ = 0.3",
+      "kind": "text",
+      "confidence": 0.85
+     }
+    ],
+    "confidence": 0.9,
+    "fidelity": "approximate",
+    "source": "example"
+   }
+  },
+  {
+   "id": "solar-system",
+   "title": "Solar system",
+   "category": "orbital",
+   "description": "The Sun with Earth, the Moon and Mars on hand-drawn orbits.",
+   "expectedBehavior": "Earth and Mars orbit the Sun (Mars more slowly); the Moon circles Earth.",
+   "prompt": "Make the planets orbit the sun",
+   "sketch": [
+    {
+     "kind": "circle",
+     "cx": 400,
+     "cy": 300,
+     "r": 40
+    },
+    {
+     "kind": "text",
+     "x": 400,
+     "y": 300,
+     "text": "Sun"
+    },
+    {
+     "kind": "circle",
+     "cx": 400,
+     "cy": 300,
+     "r": 120
+    },
+    {
+     "kind": "circle",
+     "cx": 400,
+     "cy": 300,
+     "r": 200
+    },
+    {
+     "kind": "circle",
+     "cx": 520,
+     "cy": 300,
+     "r": 8
+    },
+    {
+     "kind": "text",
+     "x": 548,
+     "y": 280,
+     "text": "Earth"
+    },
+    {
+     "kind": "circle",
+     "cx": 535,
+     "cy": 300,
+     "r": 3
+    },
+    {
+     "kind": "text",
+     "x": 560,
+     "y": 316,
+     "text": "moon"
+    },
+    {
+     "kind": "circle",
+     "cx": 400,
+     "cy": 100,
+     "r": 10
+    },
+    {
+     "kind": "text",
+     "x": 432,
+     "y": 92,
+     "text": "Mars"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Solar system",
+    "simulationType": "orbital",
+    "description": "Earth, the Moon and Mars orbiting the Sun under Newtonian gravity.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "sun",
+      "type": "star",
+      "label": "Sun",
+      "position": {
+       "x": 400,
+       "y": 300
+      },
+      "radius": 40,
+      "mass": 1000,
+      "color": "#fbbf24"
+     },
+     {
+      "id": "earth",
+      "type": "planet",
+      "label": "Earth",
+      "position": {
+       "x": 520,
+       "y": 300
+      },
+      "radius": 8,
+      "mass": 100,
+      "color": "#38bdf8"
+     },
+     {
+      "id": "moon",
+      "type": "moon",
+      "label": "Moon",
+      "position": {
+       "x": 535,
+       "y": 300
+      },
+      "radius": 3,
+      "mass": 0.5,
+      "color": "#cbd5e1"
+     },
+     {
+      "id": "mars",
+      "type": "planet",
+      "label": "Mars",
+      "position": {
+       "x": 400,
+       "y": 100
+      },
+      "radius": 10,
+      "mass": 5,
+      "color": "#f97316"
+     }
+    ],
+    "connections": [
+     {
+      "type": "orbit",
+      "from": "moon",
+      "to": "earth"
+     },
+     {
+      "type": "orbit",
+      "from": "earth",
+      "to": "sun"
+     },
+     {
+      "type": "orbit",
+      "from": "mars",
+      "to": "sun"
+     }
+    ],
+    "parameters": {
+     "gravityStrength": 1,
+     "timeScale": 1,
+     "showTrails": true
+    },
+    "assumptions": [
+     "Masses and distances are scaled for visibility, not to real proportions.",
+     "Planets start on circular orbits; the drawn orbit circles are treated as guides.",
+     "Point-mass Newtonian gravity between every pair of bodies."
+    ],
+    "ambiguities": [],
+    "explanation": "Each planet is constantly falling toward the Sun, but it is also moving sideways fast enough that it keeps missing — that is an orbit. Gravity weakens with the square of distance, so outer planets move more slowly and take much longer to go around. The Moon is held by Earth's gravity while Earth carries it around the Sun.",
+    "principles": [
+     {
+      "name": "Newton's law of gravitation",
+      "formula": "F = G m₁ m₂ / r²",
+      "description": "Every pair of bodies attracts; the force falls off with the square of the distance."
+     },
+     {
+      "name": "Circular orbital speed",
+      "formula": "v = √(G M / r)",
+      "description": "Mars, farther out, moves more slowly than Earth."
+     },
+     {
+      "name": "Kepler's third law",
+      "formula": "T² ∝ r³",
+      "description": "Mars is 200/120 ≈ 1.67× farther out, so its year is 1.67^1.5 ≈ 2.15× longer."
+     }
+    ],
+    "suggestedExperiments": [
+     "Drag a planet to a new spot and release it — it settles into a new orbit.",
+     "Double the gravity strength while the simulation runs.",
+     "Ask the AI to add another planet."
+    ],
+    "whatIf": [
+     {
+      "question": "What if gravity were twice as strong?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "gravityStrength",
+        "value": 2
+       }
+      ],
+      "prediction": "Orbits are rebuilt with √2× faster speeds, so every year is about 29% shorter."
+     },
+     {
+      "question": "What if we added a gas giant?",
+      "operations": [
+       {
+        "op": "add_object",
+        "object": {
+         "id": "jupiter",
+         "type": "planet",
+         "label": "Jupiter",
+         "position": {
+          "x": 140,
+          "y": 300
+         },
+         "radius": 18,
+         "mass": 30,
+         "color": "#d6a76c"
+        }
+       }
+      ],
+      "prediction": "A distant giant planet orbits slowly (T ∝ r^1.5) and gently tugs on Mars."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "Sun",
+      "kind": "circle",
+      "confidence": 0.95,
+      "objectId": "sun"
+     },
+     {
+      "label": "orbit path",
+      "kind": "circle",
+      "confidence": 0.8
+     },
+     {
+      "label": "orbit path",
+      "kind": "circle",
+      "confidence": 0.8
+     },
+     {
+      "label": "Earth",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "earth"
+     },
+     {
+      "label": "Moon",
+      "kind": "circle",
+      "confidence": 0.85,
+      "objectId": "moon"
+     },
+     {
+      "label": "Mars",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "mars"
+     }
+    ],
+    "confidence": 0.9,
+    "fidelity": "educational",
+    "source": "example"
+   }
+  },
+  {
+   "id": "series-circuit",
+   "title": "Light bulb circuit",
+   "category": "circuit",
+   "description": "A 6 V battery, a switch and a bulb in one loop.",
+   "expectedBehavior": "With the switch closed, 0.5 A flows and the bulb glows. Click the switch to open it.",
+   "prompt": "Light the bulb",
+   "sketch": [
+    {
+     "kind": "rect",
+     "x": 100,
+     "y": 260,
+     "w": 40,
+     "h": 80
+    },
+    {
+     "kind": "text",
+     "x": 60,
+     "y": 300,
+     "text": "6V"
+    },
+    {
+     "kind": "path",
+     "points": [
+      {
+       "x": 120,
+       "y": 260
+      },
+      {
+       "x": 120,
+       "y": 140
+      },
+      {
+       "x": 370,
+       "y": 140
+      }
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 370,
+     "y": 132,
+     "w": 60,
+     "h": 16
+    },
+    {
+     "kind": "text",
+     "x": 400,
+     "y": 112,
+     "text": "switch"
+    },
+    {
+     "kind": "path",
+     "points": [
+      {
+       "x": 430,
+       "y": 140
+      },
+      {
+       "x": 660,
+       "y": 140
+      },
+      {
+       "x": 660,
+       "y": 270
+      }
+     ]
+    },
+    {
+     "kind": "circle",
+     "cx": 660,
+     "cy": 300,
+     "r": 30
+    },
+    {
+     "kind": "text",
+     "x": 720,
+     "y": 300,
+     "text": "bulb"
+    },
+    {
+     "kind": "path",
+     "points": [
+      {
+       "x": 660,
+       "y": 330
+      },
+      {
+       "x": 660,
+       "y": 460
+      },
+      {
+       "x": 120,
+       "y": 460
+      },
+      {
+       "x": 120,
+       "y": 340
+      }
+     ]
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Light bulb circuit",
+    "simulationType": "circuit",
+    "description": "A series circuit with a 6 V battery, a switch and a 12 Ω bulb.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "battery",
+      "type": "battery",
+      "label": "6 V battery",
+      "position": {
+       "x": 120,
+       "y": 300
+      },
+      "angle": 90,
+      "voltage": 6,
+      "resistance": 0.1
+     },
+     {
+      "id": "switch",
+      "type": "switch",
+      "label": "switch",
+      "position": {
+       "x": 400,
+       "y": 140
+      },
+      "closed": true
+     },
+     {
+      "id": "bulb",
+      "type": "bulb",
+      "label": "bulb",
+      "position": {
+       "x": 660,
+       "y": 300
+      },
+      "angle": 90,
+      "resistance": 12
+     }
+    ],
+    "connections": [
+     {
+      "type": "wire",
+      "from": "battery",
+      "fromTerminal": "a",
+      "to": "switch",
+      "toTerminal": "a"
+     },
+     {
+      "type": "wire",
+      "from": "switch",
+      "fromTerminal": "b",
+      "to": "bulb",
+      "toTerminal": "a"
+     },
+     {
+      "type": "wire",
+      "from": "bulb",
+      "fromTerminal": "b",
+      "to": "battery",
+      "toTerminal": "b"
+     }
+    ],
+    "parameters": {
+     "timeScale": 1
+    },
+    "assumptions": [
+     "Wires have zero resistance.",
+     "The bulb is modelled as a fixed 12 Ω resistor (real filaments change resistance as they heat up).",
+     "The battery has 0.1 Ω internal resistance."
+    ],
+    "ambiguities": [],
+    "explanation": "The battery pushes charge around the loop. Because everything is in series, the same current flows through every component. Opening the switch breaks the loop, so no current can flow anywhere and the bulb goes dark.",
+    "principles": [
+     {
+      "name": "Ohm's law",
+      "formula": "I = V / R",
+      "description": "6 V / (12 Ω + 0.1 Ω) ≈ 0.50 A."
+     },
+     {
+      "name": "Electrical power",
+      "formula": "P = I² R",
+      "description": "The bulb dissipates about 3 W."
+     },
+     {
+      "name": "Series circuits",
+      "formula": "R_total = R₁ + R₂ + …",
+      "description": "Adding more components in series raises the total resistance and lowers the current."
+     }
+    ],
+    "suggestedExperiments": [
+     "Click the switch to open and close the circuit.",
+     "Raise the battery voltage to 12 V — how bright is the bulb?",
+     "Ask the AI to add a resistor in series."
+    ],
+    "whatIf": [
+     {
+      "question": "What happens when another resistor is added?",
+      "operations": [
+       {
+        "op": "add_object",
+        "object": {
+         "id": "r1",
+         "type": "resistor",
+         "label": "12 Ω resistor",
+         "position": {
+          "x": 400,
+          "y": 460
+         },
+         "resistance": 12
+        }
+       },
+       {
+        "op": "remove_connection",
+        "from": "bulb",
+        "to": "battery"
+       },
+       {
+        "op": "add_connection",
+        "connection": {
+         "type": "wire",
+         "from": "bulb",
+         "fromTerminal": "b",
+         "to": "r1",
+         "toTerminal": "b"
+        }
+       },
+       {
+        "op": "add_connection",
+        "connection": {
+         "type": "wire",
+         "from": "r1",
+         "fromTerminal": "a",
+         "to": "battery",
+         "toTerminal": "b"
+        }
+       }
+      ],
+      "prediction": "Total resistance doubles to ~24 Ω, current halves to 0.25 A and the bulb's power drops to a quarter (0.75 W) — much dimmer."
+     },
+     {
+      "question": "What if the battery were 12 V?",
+      "operations": [
+       {
+        "op": "update_object",
+        "id": "battery",
+        "changes": {
+         "voltage": 12
+        }
+       }
+      ],
+      "prediction": "Current doubles to ~1 A and power quadruples to ~12 W — four times brighter."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "6 V battery",
+      "kind": "rectangle",
+      "confidence": 0.9,
+      "objectId": "battery"
+     },
+     {
+      "label": "switch",
+      "kind": "rectangle",
+      "confidence": 0.85,
+      "objectId": "switch"
+     },
+     {
+      "label": "bulb",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "bulb"
+     },
+     {
+      "label": "wires",
+      "kind": "lines",
+      "confidence": 0.85
+     }
+    ],
+    "confidence": 0.9,
+    "fidelity": "precise",
+    "source": "example"
+   }
+  },
+  {
+   "id": "parallel-circuit",
+   "title": "Parallel bulbs",
+   "category": "circuit",
+   "description": "Two bulbs connected in parallel to one battery.",
+   "expectedBehavior": "Both bulbs get the full 6 V and glow equally; the battery supplies twice the current.",
+   "prompt": "Light both bulbs",
+   "sketch": [
+    {
+     "kind": "rect",
+     "x": 80,
+     "y": 260,
+     "w": 40,
+     "h": 80
+    },
+    {
+     "kind": "text",
+     "x": 44,
+     "y": 300,
+     "text": "6V"
+    },
+    {
+     "kind": "path",
+     "points": [
+      {
+       "x": 100,
+       "y": 260
+      },
+      {
+       "x": 100,
+       "y": 140
+      },
+      {
+       "x": 620,
+       "y": 140
+      },
+      {
+       "x": 620,
+       "y": 270
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 380,
+       "y": 140
+      },
+      {
+       "x": 380,
+       "y": 270
+      }
+     ]
+    },
+    {
+     "kind": "circle",
+     "cx": 380,
+     "cy": 300,
+     "r": 30
+    },
+    {
+     "kind": "text",
+     "x": 430,
+     "y": 300,
+     "text": "bulb"
+    },
+    {
+     "kind": "circle",
+     "cx": 620,
+     "cy": 300,
+     "r": 30
+    },
+    {
+     "kind": "text",
+     "x": 670,
+     "y": 300,
+     "text": "bulb"
+    },
+    {
+     "kind": "path",
+     "points": [
+      {
+       "x": 620,
+       "y": 330
+      },
+      {
+       "x": 620,
+       "y": 460
+      },
+      {
+       "x": 100,
+       "y": 460
+      },
+      {
+       "x": 100,
+       "y": 340
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 380,
+       "y": 330
+      },
+      {
+       "x": 380,
+       "y": 460
+      }
+     ]
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Parallel bulbs",
+    "simulationType": "circuit",
+    "description": "Two 12 Ω bulbs in parallel across a 6 V battery.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "battery",
+      "type": "battery",
+      "label": "6 V battery",
+      "position": {
+       "x": 100,
+       "y": 300
+      },
+      "angle": 90,
+      "voltage": 6,
+      "resistance": 0.1
+     },
+     {
+      "id": "bulb1",
+      "type": "bulb",
+      "label": "bulb 1",
+      "position": {
+       "x": 380,
+       "y": 300
+      },
+      "angle": 90,
+      "resistance": 12
+     },
+     {
+      "id": "bulb2",
+      "type": "bulb",
+      "label": "bulb 2",
+      "position": {
+       "x": 620,
+       "y": 300
+      },
+      "angle": 90,
+      "resistance": 12
+     },
+     {
+      "id": "switch",
+      "type": "switch",
+      "label": "switch",
+      "position": {
+       "x": 240,
+       "y": 140
+      },
+      "closed": true
+     }
+    ],
+    "connections": [
+     {
+      "type": "wire",
+      "from": "battery",
+      "fromTerminal": "a",
+      "to": "switch",
+      "toTerminal": "a"
+     },
+     {
+      "type": "wire",
+      "from": "switch",
+      "fromTerminal": "b",
+      "to": "bulb1",
+      "toTerminal": "a"
+     },
+     {
+      "type": "wire",
+      "from": "switch",
+      "fromTerminal": "b",
+      "to": "bulb2",
+      "toTerminal": "a"
+     },
+     {
+      "type": "wire",
+      "from": "bulb1",
+      "fromTerminal": "b",
+      "to": "battery",
+      "toTerminal": "b"
+     },
+     {
+      "type": "wire",
+      "from": "bulb2",
+      "fromTerminal": "b",
+      "to": "battery",
+      "toTerminal": "b"
+     }
+    ],
+    "parameters": {
+     "timeScale": 1
+    },
+    "assumptions": [
+     "Wires have zero resistance.",
+     "Bulbs are modelled as fixed 12 Ω resistors.",
+     "A switch was added to the top wire so you can break the circuit (it was not in the drawing)."
+    ],
+    "ambiguities": [
+     "The drawing had no switch; one was added on the shared wire for interactivity."
+    ],
+    "explanation": "In a parallel circuit each bulb has its own path back to the battery, so each one sees the full battery voltage. The currents through the branches add up, so the battery has to supply more current than it would for a single bulb.",
+    "principles": [
+     {
+      "name": "Parallel resistance",
+      "formula": "1/R = 1/R₁ + 1/R₂",
+      "description": "Two 12 Ω bulbs in parallel behave like a single 6 Ω load."
+     },
+     {
+      "name": "Kirchhoff's current law",
+      "formula": "I_total = I₁ + I₂",
+      "description": "≈ 0.49 A + 0.49 A ≈ 0.98 A leaves the battery."
+     }
+    ],
+    "suggestedExperiments": [
+     "Compare the brightness with the single-bulb series circuit.",
+     "Ask the AI to add a third bulb in parallel.",
+     "Remove one bulb — does the other one go out?"
+    ],
+    "whatIf": [
+     {
+      "question": "What if a third bulb were added in parallel?",
+      "operations": [
+       {
+        "op": "add_object",
+        "object": {
+         "id": "bulb3",
+         "type": "bulb",
+         "label": "bulb 3",
+         "position": {
+          "x": 740,
+          "y": 300
+         },
+         "angle": 90,
+         "resistance": 12
+        }
+       },
+       {
+        "op": "add_connection",
+        "connection": {
+         "type": "wire",
+         "from": "switch",
+         "fromTerminal": "b",
+         "to": "bulb3",
+         "toTerminal": "a"
+        }
+       },
+       {
+        "op": "add_connection",
+        "connection": {
+         "type": "wire",
+         "from": "bulb3",
+         "fromTerminal": "b",
+         "to": "battery",
+         "toTerminal": "b"
+        }
+       }
+      ],
+      "prediction": "All three bulbs stay equally bright; the battery current rises to ~1.4 A."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "6 V battery",
+      "kind": "rectangle",
+      "confidence": 0.9,
+      "objectId": "battery"
+     },
+     {
+      "label": "bulb",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "bulb1"
+     },
+     {
+      "label": "bulb",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "bulb2"
+     }
+    ],
+    "confidence": 0.85,
+    "fidelity": "precise",
+    "source": "example"
+   }
+  },
+  {
+   "id": "gear-train",
+   "title": "Gear train",
+   "category": "mechanical",
+   "description": "A motor gear driving two meshed gears and a belt-driven pulley.",
+   "expectedBehavior": "Meshed gears turn in opposite directions; smaller gears spin faster. The belt keeps the direction.",
+   "prompt": "Turn the motor",
+   "sketch": [
+    {
+     "kind": "circle",
+     "cx": 250,
+     "cy": 300,
+     "r": 80
+    },
+    {
+     "kind": "text",
+     "x": 250,
+     "y": 300,
+     "text": "motor"
+    },
+    {
+     "kind": "circle",
+     "cx": 380,
+     "cy": 300,
+     "r": 50
+    },
+    {
+     "kind": "circle",
+     "cx": 380,
+     "cy": 210,
+     "r": 40
+    },
+    {
+     "kind": "circle",
+     "cx": 620,
+     "cy": 300,
+     "r": 40
+    },
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 380,
+       "y": 250
+      },
+      {
+       "x": 620,
+       "y": 260
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "points": [
+      {
+       "x": 380,
+       "y": 350
+      },
+      {
+       "x": 620,
+       "y": 340
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 500,
+     "y": 236,
+     "text": "belt"
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Gear train",
+    "simulationType": "mechanical",
+    "description": "A 30 rpm motor gear drives a gear train and a belt-driven pulley.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "motor",
+      "type": "gear",
+      "label": "motor gear",
+      "position": {
+       "x": 250,
+       "y": 300
+      },
+      "radius": 80,
+      "teeth": 24,
+      "rpm": 30,
+      "color": "#a78bfa"
+     },
+     {
+      "id": "g2",
+      "type": "gear",
+      "label": "gear B",
+      "position": {
+       "x": 380,
+       "y": 300
+      },
+      "radius": 50,
+      "teeth": 15,
+      "color": "#22d3ee"
+     },
+     {
+      "id": "g3",
+      "type": "gear",
+      "label": "gear C",
+      "position": {
+       "x": 380,
+       "y": 210
+      },
+      "radius": 40,
+      "teeth": 12,
+      "color": "#34d399"
+     },
+     {
+      "id": "pulley",
+      "type": "pulley",
+      "label": "pulley",
+      "position": {
+       "x": 620,
+       "y": 300
+      },
+      "radius": 40,
+      "color": "#f59e0b"
+     }
+    ],
+    "connections": [
+     {
+      "type": "mesh",
+      "from": "motor",
+      "to": "g2"
+     },
+     {
+      "type": "mesh",
+      "from": "g2",
+      "to": "g3"
+     },
+     {
+      "type": "belt",
+      "from": "g2",
+      "to": "pulley"
+     }
+    ],
+    "parameters": {
+     "motorRpm": 30,
+     "timeScale": 1
+    },
+    "assumptions": [
+     "Gears and belt are rigid and never slip.",
+     "The motor holds a constant speed regardless of load."
+    ],
+    "ambiguities": [],
+    "explanation": "Where two gears mesh, their teeth move at the same edge speed, so the smaller gear must spin faster and in the opposite direction. A belt also keeps edge speeds equal, but both pulleys turn the same way.",
+    "principles": [
+     {
+      "name": "Gear ratio",
+      "formula": "ω₂ = −ω₁ · r₁ / r₂",
+      "description": "The 80 px motor gear at 30 rpm drives the 50 px gear B at 48 rpm in the opposite direction."
+     },
+     {
+      "name": "Belt drive",
+      "formula": "ω₂ = ω₁ · r₁ / r₂",
+      "description": "Same direction, speed scaled by the radius ratio."
+     }
+    ],
+    "suggestedExperiments": [
+     "Change the motor speed.",
+     "Ask the AI to add a fourth gear meshed with gear C.",
+     "What happens if three gears all touch each other?"
+    ],
+    "whatIf": [
+     {
+      "question": "What if the motor ran twice as fast?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "motorRpm",
+        "value": 60
+       }
+      ],
+      "prediction": "Every gear's speed doubles; the ratios stay the same."
+     },
+     {
+      "question": "What if gear C also touched the motor gear?",
+      "operations": [
+       {
+        "op": "add_connection",
+        "connection": {
+         "type": "mesh",
+         "from": "motor",
+         "to": "g3"
+        }
+       }
+      ],
+      "prediction": "Three gears meshed in a triangle would have to turn both ways at once — the train jams."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "motor gear",
+      "kind": "circle",
+      "confidence": 0.9,
+      "objectId": "motor"
+     },
+     {
+      "label": "gear",
+      "kind": "circle",
+      "confidence": 0.85,
+      "objectId": "g2"
+     },
+     {
+      "label": "gear",
+      "kind": "circle",
+      "confidence": 0.85,
+      "objectId": "g3"
+     },
+     {
+      "label": "pulley",
+      "kind": "circle",
+      "confidence": 0.8,
+      "objectId": "pulley"
+     },
+     {
+      "label": "belt",
+      "kind": "lines",
+      "confidence": 0.8
+     }
+    ],
+    "confidence": 0.85,
+    "fidelity": "precise",
+    "source": "example"
+   }
+  },
+  {
+   "id": "food-chain",
+   "title": "Food chain",
+   "category": "ecosystem",
+   "description": "Grass → rabbits → foxes, with arrows showing energy flow.",
+   "expectedBehavior": "Populations oscillate: rabbits boom when grass is plentiful, foxes follow, then both crash and recover.",
+   "prompt": "Simulate the populations",
+   "sketch": [
+    {
+     "kind": "text",
+     "x": 150,
+     "y": 460,
+     "text": "grass"
+    },
+    {
+     "kind": "circle",
+     "cx": 150,
+     "cy": 460,
+     "r": 46
+    },
+    {
+     "kind": "arrow",
+     "points": [
+      {
+       "x": 190,
+       "y": 430
+      },
+      {
+       "x": 360,
+       "y": 320
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 400,
+     "y": 300,
+     "text": "rabbit"
+    },
+    {
+     "kind": "circle",
+     "cx": 400,
+     "cy": 300,
+     "r": 46
+    },
+    {
+     "kind": "arrow",
+     "points": [
+      {
+       "x": 440,
+       "y": 270
+      },
+      {
+       "x": 610,
+       "y": 170
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 650,
+     "y": 150,
+     "text": "fox"
+    },
+    {
+     "kind": "circle",
+     "cx": 650,
+     "cy": 150,
+     "r": 46
+    }
+   ],
+   "config": {
+    "version": 1,
+    "title": "Food chain",
+    "simulationType": "ecosystem",
+    "description": "A three-level food chain modelled with Lotka–Volterra predator–prey equations.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [
+     {
+      "id": "grass",
+      "type": "species",
+      "label": "Grass",
+      "position": {
+       "x": 150,
+       "y": 460
+      },
+      "role": "producer",
+      "population": 600,
+      "growthRate": 0.8,
+      "color": "#4ade80"
+     },
+     {
+      "id": "rabbit",
+      "type": "species",
+      "label": "Rabbits",
+      "position": {
+       "x": 400,
+       "y": 300
+      },
+      "role": "herbivore",
+      "population": 40,
+      "deathRate": 0.3,
+      "color": "#e5e7eb"
+     },
+     {
+      "id": "fox",
+      "type": "species",
+      "label": "Foxes",
+      "position": {
+       "x": 650,
+       "y": 150
+      },
+      "role": "carnivore",
+      "population": 8,
+      "deathRate": 0.4,
+      "color": "#fb923c"
+     }
+    ],
+    "connections": [
+     {
+      "type": "eats",
+      "from": "rabbit",
+      "to": "grass",
+      "rate": 0.01
+     },
+     {
+      "type": "eats",
+      "from": "fox",
+      "to": "rabbit",
+      "rate": 0.02
+     }
+    ],
+    "parameters": {
+     "carryingCapacity": 1000,
+     "efficiency": 0.3,
+     "timeScale": 1
+    },
+    "assumptions": [
+     "Populations are treated as continuous quantities (no individuals).",
+     "Grass grows logistically up to a carrying capacity of 1000 units.",
+     "Each predator converts 30% of what it eats into new offspring."
+    ],
+    "ambiguities": [],
+    "explanation": "Arrows in a food chain show energy flowing from the eaten to the eater. When grass is plentiful, rabbits multiply; more rabbits feed more foxes; the foxes then eat rabbits faster than they reproduce, so rabbits crash, followed by the foxes. The cycle repeats, settling toward a balance.",
+    "principles": [
+     {
+      "name": "Lotka–Volterra predation",
+      "formula": "dP/dt = e·a·N·P − m·P",
+      "description": "Predators grow in proportion to how often they meet prey, and die at a constant rate."
+     },
+     {
+      "name": "Logistic growth",
+      "formula": "dN/dt = r N (1 − N/K)",
+      "description": "Grass grows quickly when sparse and levels off near its carrying capacity K."
+     }
+    ],
+    "suggestedExperiments": [
+     "Halve the foxes' death rate — do rabbits survive?",
+     "Lower the carrying capacity to simulate a drought.",
+     "Remove the foxes and watch the rabbits."
+    ],
+    "whatIf": [
+     {
+      "question": "What if there were a drought?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "carryingCapacity",
+        "value": 300
+       }
+      ],
+      "prediction": "Less grass supports fewer rabbits; the foxes may not have enough food and can die out."
+     },
+     {
+      "question": "What if the foxes disappeared?",
+      "operations": [
+       {
+        "op": "remove_object",
+        "id": "fox"
+       }
+      ],
+      "prediction": "Rabbits multiply until grass limits them, settling at a higher population."
+     }
+    ],
+    "recognized": [
+     {
+      "label": "grass",
+      "kind": "text",
+      "confidence": 0.9,
+      "objectId": "grass"
+     },
+     {
+      "label": "rabbit",
+      "kind": "text",
+      "confidence": 0.9,
+      "objectId": "rabbit"
+     },
+     {
+      "label": "fox",
+      "kind": "text",
+      "confidence": 0.9,
+      "objectId": "fox"
+     },
+     {
+      "label": "energy-flow arrows",
+      "kind": "arrow",
+      "confidence": 0.85
+     }
+    ],
+    "confidence": 0.85,
+    "fidelity": "educational",
+    "source": "example"
+   }
+  },
+  {
+   "id": "braking",
+   "title": "Braking distance",
+   "category": "custom",
+   "description": "Two cars brake on dry and wet roads.",
+   "expectedBehavior": "The wet-road car needs 0.7/0.4 = 1.75× the distance; both match d = v²/(2μg).",
+   "prompt": "Two cars braking from 25 m/s on a dry and a wet road",
+   "sketch": [],
+   "config": {
+    "version": 1,
+    "title": "Braking distance: dry vs wet road",
+    "simulationType": "custom",
+    "description": "Two identical cars brake hard from the same speed on different surfaces.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [],
+    "connections": [],
+    "parameters": {},
+    "assumptions": [
+     "Constant friction while braking (no ABS modelling, no reaction time).",
+     "Air resistance ignored."
+    ],
+    "ambiguities": [],
+    "explanation": "Braking friction gives a constant deceleration a = μg, so a car moving at v needs a distance d = v²/(2μg) to stop. Distance grows with the square of speed, and a wet road (lower μ) stretches it a lot.",
+    "principles": [
+     {
+      "name": "Stopping distance",
+      "formula": "d = v² / (2 μ g)",
+      "description": "Friction decelerates the car at μg; distance grows with the square of speed."
+     },
+     {
+      "name": "Friction force",
+      "formula": "F = μ m g",
+      "description": "Mass cancels out: a heavy and a light car with the same tyres stop in the same distance."
+     }
+    ],
+    "suggestedExperiments": [
+     "Double the starting speed and see the stopping distance quadruple.",
+     "Set wet grip to 0.1 (ice).",
+     "Lower gravity to the Moon's 1.62."
+    ],
+    "whatIf": [
+     {
+      "question": "What if the cars were going twice as fast?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "v0",
+        "value": 50
+       }
+      ],
+      "prediction": "Both stopping distances become four times longer, because d ∝ v²."
+     },
+     {
+      "question": "What if the wet road turned to ice?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "mu_wet",
+        "value": 0.1
+       }
+      ],
+      "prediction": "The second car needs about seven times the dry distance to stop."
+     }
+    ],
+    "recognized": [],
+    "confidence": 1,
+    "fidelity": "educational",
+    "source": "example",
+    "model": {
+     "constants": [
+      {
+       "id": "v0",
+       "label": "Starting speed",
+       "unit": "m/s",
+       "value": 25,
+       "min": 5,
+       "max": 45,
+       "step": 0.5
+      },
+      {
+       "id": "mu_dry",
+       "label": "Grip on dry road (μ)",
+       "value": 0.7,
+       "min": 0.05,
+       "max": 1,
+       "step": 0.01
+      },
+      {
+       "id": "mu_wet",
+       "label": "Grip on wet road (μ)",
+       "value": 0.4,
+       "min": 0.05,
+       "max": 1,
+       "step": 0.01
+      },
+      {
+       "id": "g",
+       "label": "Gravity",
+       "unit": "m/s²",
+       "value": 9.81,
+       "min": 1,
+       "max": 25,
+       "step": 0.01
+      }
+     ],
+     "variables": [
+      {
+       "id": "x1",
+       "label": "Dry car distance",
+       "unit": "m",
+       "initial": 0,
+       "rate": "v1"
+      },
+      {
+       "id": "v1",
+       "label": "Dry car speed",
+       "unit": "m/s",
+       "initial": "v0",
+       "rate": "v1 > 0 ? -mu_dry*g : 0",
+       "min": 0
+      },
+      {
+       "id": "x2",
+       "label": "Wet car distance",
+       "unit": "m",
+       "initial": 0,
+       "rate": "v2"
+      },
+      {
+       "id": "v2",
+       "label": "Wet car speed",
+       "unit": "m/s",
+       "initial": "v0",
+       "rate": "v2 > 0 ? -mu_wet*g : 0",
+       "min": 0
+      }
+     ],
+     "derived": [
+      {
+       "id": "d_dry",
+       "label": "Predicted stop (dry)",
+       "unit": "m",
+       "expr": "v0^2/(2*mu_dry*g)"
+      },
+      {
+       "id": "d_wet",
+       "label": "Predicted stop (wet)",
+       "unit": "m",
+       "expr": "v0^2/(2*mu_wet*g)"
+      },
+      {
+       "id": "scale",
+       "expr": "640/(max(d_dry, d_wet) + 5)"
+      }
+     ],
+     "events": [
+      {
+       "when": "v1 <= 0",
+       "message": "Dry-road car has stopped",
+       "once": true
+      },
+      {
+       "when": "v2 <= 0",
+       "message": "Wet-road car has stopped",
+       "once": true
+      }
+     ],
+     "stopWhen": "v1 <= 0 && v2 <= 0",
+     "shapes": [
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 70,
+       "text": "Both cars brake from {v0:0} m/s ({v0*3.6:0} km/h)",
+       "size": 16
+      },
+      {
+       "kind": "rect",
+       "x": 400,
+       "y": 230,
+       "w": 780,
+       "h": 70,
+       "color": "#1f2937"
+      },
+      {
+       "kind": "rect",
+       "x": 400,
+       "y": 420,
+       "w": 780,
+       "h": 70,
+       "color": "#1f2937"
+      },
+      {
+       "kind": "text",
+       "x": 140,
+       "y": 176,
+       "text": "Dry road  μ = {mu_dry:2}",
+       "size": 13,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "text",
+       "x": 140,
+       "y": 366,
+       "text": "Wet road  μ = {mu_wet:2}",
+       "size": 13,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "line",
+       "x": "60 + d_dry*scale",
+       "y": 186,
+       "x2": "60 + d_dry*scale",
+       "y2": 274,
+       "color": "#34d399",
+       "lineWidth": 2
+      },
+      {
+       "kind": "line",
+       "x": "60 + d_wet*scale",
+       "y": 376,
+       "x2": "60 + d_wet*scale",
+       "y2": 464,
+       "color": "#34d399",
+       "lineWidth": 2
+      },
+      {
+       "kind": "text",
+       "x": "60 + d_dry*scale",
+       "y": 290,
+       "text": "predicted stop {d_dry:1} m",
+       "size": 11,
+       "color": "#34d399"
+      },
+      {
+       "kind": "text",
+       "x": "60 + d_wet*scale",
+       "y": 480,
+       "text": "predicted stop {d_wet:1} m",
+       "size": 11,
+       "color": "#34d399"
+      },
+      {
+       "kind": "rect",
+       "x": "60 + x1*scale",
+       "y": 232,
+       "w": 58,
+       "h": 24,
+       "color": "#22d3ee"
+      },
+      {
+       "kind": "rect",
+       "x": "56 + x1*scale",
+       "y": 214,
+       "w": 30,
+       "h": 14,
+       "color": "#22d3ee"
+      },
+      {
+       "kind": "rect",
+       "x": "60 + x2*scale",
+       "y": 422,
+       "w": 58,
+       "h": 24,
+       "color": "#fbbf24"
+      },
+      {
+       "kind": "rect",
+       "x": "56 + x2*scale",
+       "y": 404,
+       "w": 30,
+       "h": 14,
+       "color": "#fbbf24"
+      },
+      {
+       "kind": "text",
+       "x": "60 + x1*scale",
+       "y": 160,
+       "text": "{v1:1} m/s",
+       "size": 12
+      },
+      {
+       "kind": "text",
+       "x": "60 + x2*scale",
+       "y": 350,
+       "text": "{v2:1} m/s",
+       "size": 12
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "rocket",
+   "title": "Rocket launch",
+   "category": "custom",
+   "description": "A rocket burns fuel, coasts, and falls back.",
+   "expectedBehavior": "Lifts off because thrust/weight = 1.7, cuts off after 20 s, coasts up and lands.",
+   "prompt": "A rocket launch with 30 kN of thrust",
+   "sketch": [],
+   "config": {
+    "version": 1,
+    "title": "Rocket launch",
+    "simulationType": "custom",
+    "description": "A single-stage rocket burns its fuel, coasts upward, then falls back.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [],
+    "connections": [],
+    "parameters": {
+     "timeScale": 2
+    },
+    "assumptions": [
+     "Vertical flight; gravity is constant with height.",
+     "Drag is proportional to speed squared with a fixed factor.",
+     "The altitude axis is compressed so the whole flight fits on screen."
+    ],
+    "ambiguities": [],
+    "explanation": "Thrust pushes the rocket up while gravity and drag pull back. As fuel burns the rocket gets lighter, so the same thrust gives more acceleration. After cut-off it coasts upward, slowing at about g, then falls.",
+    "principles": [
+     {
+      "name": "Newton's second law with changing mass",
+      "formula": "a = (T − D)/m − g",
+      "description": "The rocket accelerates faster as its mass drops while burning."
+     },
+     {
+      "name": "Thrust-to-weight ratio",
+      "formula": "TWR = T / (m g)",
+      "description": "A rocket only lifts off if TWR > 1."
+     }
+    ],
+    "suggestedExperiments": [
+     "Lower thrust until the rocket can't lift off (thrust/weight below 1).",
+     "Add fuel and watch the gain shrink as the rocket gets heavier.",
+     "Set drag to 0 to see how high it goes in a vacuum."
+    ],
+    "whatIf": [
+     {
+      "question": "What if the engine were much weaker?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "thrust",
+        "value": 5000
+       }
+      ],
+      "prediction": "5 kN is less than the weight of even the empty rocket (600 kg × 9.81 ≈ 5.9 kN), so it never leaves the pad. Try 15 kN: it sits on the pad until enough fuel burns off, then lifts."
+     },
+     {
+      "question": "What if we launched from the Moon?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "g",
+        "value": 1.62
+       },
+       {
+        "op": "set_parameter",
+        "key": "drag",
+        "value": 0
+       }
+      ],
+      "prediction": "With weak gravity and no air the rocket climbs many times higher."
+     }
+    ],
+    "recognized": [],
+    "confidence": 1,
+    "fidelity": "educational",
+    "source": "example",
+    "model": {
+     "constants": [
+      {
+       "id": "thrust",
+       "label": "Engine thrust",
+       "unit": "N",
+       "value": 30000,
+       "min": 0,
+       "max": 80000,
+       "step": 500
+      },
+      {
+       "id": "burn",
+       "label": "Fuel burn rate",
+       "unit": "kg/s",
+       "value": 60,
+       "min": 5,
+       "max": 200,
+       "step": 1
+      },
+      {
+       "id": "fuel",
+       "label": "Fuel mass",
+       "unit": "kg",
+       "value": 1200,
+       "min": 100,
+       "max": 3000,
+       "step": 10
+      },
+      {
+       "id": "dry",
+       "label": "Empty rocket mass",
+       "unit": "kg",
+       "value": 600,
+       "min": 100,
+       "max": 2000,
+       "step": 10
+      },
+      {
+       "id": "drag",
+       "label": "Drag factor",
+       "unit": "kg/m",
+       "value": 0.4,
+       "min": 0,
+       "max": 3,
+       "step": 0.05
+      },
+      {
+       "id": "g",
+       "label": "Gravity",
+       "unit": "m/s²",
+       "value": 9.81,
+       "min": 1,
+       "max": 25,
+       "step": 0.01
+      }
+     ],
+     "variables": [
+      {
+       "id": "m",
+       "label": "Mass",
+       "unit": "kg",
+       "initial": "dry + fuel",
+       "rate": "m > dry ? -burn : 0",
+       "chart": false
+      },
+      {
+       "id": "v",
+       "label": "Velocity",
+       "unit": "m/s",
+       "initial": 0,
+       "rate": "h <= 0 && accel < 0 ? 0 : accel"
+      },
+      {
+       "id": "h",
+       "label": "Altitude",
+       "unit": "m",
+       "initial": 0,
+       "rate": "v",
+       "min": 0
+      }
+     ],
+     "derived": [
+      {
+       "id": "burning",
+       "label": "Engine on",
+       "expr": "m > dry ? 1 : 0"
+      },
+      {
+       "id": "accel",
+       "label": "Acceleration",
+       "unit": "m/s²",
+       "expr": "(burning*thrust - drag*v*abs(v))/m - g",
+       "chart": true
+      },
+      {
+       "id": "fuelLeft",
+       "label": "Fuel left",
+       "unit": "kg",
+       "expr": "max(m - dry, 0)"
+      },
+      {
+       "id": "twr",
+       "label": "Thrust-to-weight at launch",
+       "expr": "thrust/((dry + fuel)*g)"
+      },
+      {
+       "id": "burnTime",
+       "label": "Burn time",
+       "unit": "s",
+       "expr": "fuel/burn"
+      },
+      {
+       "id": "ry",
+       "label": "Screen height",
+       "expr": "500 - 380*h/(h + 2000)"
+      }
+     ],
+     "events": [
+      {
+       "when": "m <= dry",
+       "message": "Engine cut-off: out of fuel",
+       "once": true
+      },
+      {
+       "when": "h <= 0 && v < 0",
+       "set": [
+        {
+         "variable": "v",
+         "value": 0
+        }
+       ],
+       "message": "Back on the ground"
+      }
+     ],
+     "background": "plain",
+     "shapes": [
+      {
+       "kind": "rect",
+       "x": 400,
+       "y": 552,
+       "w": 800,
+       "h": 34,
+       "color": "#334155"
+      },
+      {
+       "kind": "line",
+       "x": 470,
+       "y": 373,
+       "x2": 760,
+       "y2": 373,
+       "color": "#334155",
+       "lineWidth": 1
+      },
+      {
+       "kind": "text",
+       "x": 720,
+       "y": 362,
+       "text": "1 km",
+       "size": 11,
+       "color": "#64748b"
+      },
+      {
+       "kind": "line",
+       "x": 470,
+       "y": 229,
+       "x2": 760,
+       "y2": 229,
+       "color": "#334155",
+       "lineWidth": 1
+      },
+      {
+       "kind": "text",
+       "x": 720,
+       "y": 218,
+       "text": "5 km",
+       "size": 11,
+       "color": "#64748b"
+      },
+      {
+       "kind": "line",
+       "x": 470,
+       "y": 155,
+       "x2": 760,
+       "y2": 155,
+       "color": "#334155",
+       "lineWidth": 1
+      },
+      {
+       "kind": "text",
+       "x": 720,
+       "y": 144,
+       "text": "20 km",
+       "size": 11,
+       "color": "#64748b"
+      },
+      {
+       "kind": "circle",
+       "x": 400,
+       "y": "ry + 46",
+       "r": "12 + 4*sin(t*40)",
+       "color": "#fb923c",
+       "visible": "burning",
+       "opacity": 0.9
+      },
+      {
+       "kind": "rect",
+       "x": 400,
+       "y": "ry",
+       "w": 22,
+       "h": 70,
+       "color": "#e5e7eb"
+      },
+      {
+       "kind": "circle",
+       "x": 400,
+       "y": "ry - 35",
+       "r": 11,
+       "color": "#e5e7eb"
+      },
+      {
+       "kind": "rect",
+       "x": 388,
+       "y": "ry + 30",
+       "w": 8,
+       "h": 14,
+       "color": "#a78bfa"
+      },
+      {
+       "kind": "rect",
+       "x": 412,
+       "y": "ry + 30",
+       "w": 8,
+       "h": 14,
+       "color": "#a78bfa"
+      },
+      {
+       "kind": "text",
+       "x": 150,
+       "y": 80,
+       "text": "Altitude  {h:0} m",
+       "size": 15
+      },
+      {
+       "kind": "text",
+       "x": 150,
+       "y": 106,
+       "text": "Speed  {v:1} m/s",
+       "size": 15
+      },
+      {
+       "kind": "text",
+       "x": 150,
+       "y": 132,
+       "text": "Fuel  {fuelLeft:0} kg",
+       "size": 15
+      },
+      {
+       "kind": "text",
+       "x": 150,
+       "y": 158,
+       "text": "Thrust/weight  {twr:2}",
+       "size": 13,
+       "color": "#94a3b8"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "coffee",
+   "title": "Coffee cooling",
+   "category": "custom",
+   "description": "Newton's law of cooling with and without a lid.",
+   "expectedBehavior": "Both cups approach room temperature exponentially; the open cup gets drinkable sooner.",
+   "prompt": "Two cups of 90 °C coffee cooling, one with a lid",
+   "sketch": [],
+   "config": {
+    "version": 1,
+    "title": "Coffee cooling: lid vs no lid",
+    "simulationType": "custom",
+    "description": "Two cups of coffee cool towards room temperature at different rates.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [],
+    "connections": [],
+    "parameters": {},
+    "assumptions": [
+     "Each cup is one uniform temperature.",
+     "Cooling rates are typical values, not measured."
+    ],
+    "ambiguities": [],
+    "explanation": "Newton's law of cooling: an object loses heat at a rate proportional to how much hotter it is than its surroundings. The temperature gap shrinks exponentially. A lid cuts evaporation and convection, lowering the cooling constant k.",
+    "principles": [
+     {
+      "name": "Newton's law of cooling",
+      "formula": "dT/dt = −k (T − T_room)",
+      "description": "The hotter the coffee compared with the room, the faster it cools."
+     },
+     {
+      "name": "Exponential decay",
+      "formula": "T = T_room + (T₀ − T_room) e^(−kt)",
+      "description": "The excess temperature halves every ln2/k minutes."
+     }
+    ],
+    "suggestedExperiments": [
+     "Make the room colder and compare.",
+     "Set both cooling rates equal: the cups match exactly.",
+     "Start at 100 °C: it doesn't take much longer to cool to drinkable."
+    ],
+    "whatIf": [
+     {
+      "question": "What if you drank it outside in winter?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "Troom",
+        "value": -5
+       }
+      ],
+      "prediction": "Both cups cool faster because the temperature gap is bigger."
+     }
+    ],
+    "recognized": [],
+    "confidence": 1,
+    "fidelity": "educational",
+    "source": "example",
+    "model": {
+     "constants": [
+      {
+       "id": "T0",
+       "label": "Starting temperature",
+       "unit": "°C",
+       "value": 90,
+       "min": 40,
+       "max": 100,
+       "step": 1
+      },
+      {
+       "id": "Troom",
+       "label": "Room temperature",
+       "unit": "°C",
+       "value": 20,
+       "min": -10,
+       "max": 40,
+       "step": 1
+      },
+      {
+       "id": "k_open",
+       "label": "Cooling rate, open cup",
+       "unit": "/min",
+       "value": 0.06,
+       "min": 0.005,
+       "max": 0.3,
+       "step": 0.005
+      },
+      {
+       "id": "k_lid",
+       "label": "Cooling rate, with lid",
+       "unit": "/min",
+       "value": 0.025,
+       "min": 0.005,
+       "max": 0.3,
+       "step": 0.005
+      }
+     ],
+     "variables": [
+      {
+       "id": "Ta",
+       "label": "Open cup",
+       "unit": "°C",
+       "initial": "T0",
+       "rate": "-k_open*(Ta - Troom)"
+      },
+      {
+       "id": "Tb",
+       "label": "Cup with lid",
+       "unit": "°C",
+       "initial": "T0",
+       "rate": "-k_lid*(Tb - Troom)"
+      }
+     ],
+     "derived": [
+      {
+       "id": "drink_open",
+       "label": "Drinkable (60 °C) open cup after",
+       "unit": "min",
+       "expr": "T0 > 60 ? log((T0 - Troom)/(60 - Troom))/k_open : 0"
+      },
+      {
+       "id": "drink_lid",
+       "label": "Drinkable (60 °C) with lid after",
+       "unit": "min",
+       "expr": "T0 > 60 ? log((T0 - Troom)/(60 - Troom))/k_lid : 0"
+      },
+      {
+       "id": "half_open",
+       "label": "Half-life of the heat (open)",
+       "unit": "min",
+       "expr": "log(2)/k_open"
+      }
+     ],
+     "stopWhen": "t >= 180",
+     "shapes": [
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 70,
+       "text": "Time: {t:0} min   (1 second = 1 minute)",
+       "size": 15
+      },
+      {
+       "kind": "text",
+       "x": 270,
+       "y": 200,
+       "text": "No lid",
+       "size": 14,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "text",
+       "x": 530,
+       "y": 200,
+       "text": "With lid",
+       "size": 14,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "circle",
+       "x": 250,
+       "y": "300 - (t*25) % 70",
+       "r": 7,
+       "color": "#e5e7eb",
+       "opacity": "clamp((Ta - 40)/80, 0, 0.6)",
+       "visible": "Ta > 42"
+      },
+      {
+       "kind": "circle",
+       "x": 285,
+       "y": "320 - (t*25 + 30) % 70",
+       "r": 6,
+       "color": "#e5e7eb",
+       "opacity": "clamp((Ta - 40)/80, 0, 0.6)",
+       "visible": "Ta > 42"
+      },
+      {
+       "kind": "rect",
+       "x": 270,
+       "y": 380,
+       "w": 108,
+       "h": 110,
+       "color": "#78350f"
+      },
+      {
+       "kind": "rect",
+       "x": 270,
+       "y": 380,
+       "w": 108,
+       "h": 110,
+       "color": "#ef4444",
+       "opacity": "clamp((Ta - Troom)/(100 - Troom), 0, 1)*0.7"
+      },
+      {
+       "kind": "rect",
+       "x": 270,
+       "y": 372,
+       "w": 124,
+       "h": 134,
+       "color": "#94a3b8",
+       "fill": false,
+       "lineWidth": 4
+      },
+      {
+       "kind": "rect",
+       "x": 530,
+       "y": 380,
+       "w": 108,
+       "h": 110,
+       "color": "#78350f"
+      },
+      {
+       "kind": "rect",
+       "x": 530,
+       "y": 380,
+       "w": 108,
+       "h": 110,
+       "color": "#ef4444",
+       "opacity": "clamp((Tb - Troom)/(100 - Troom), 0, 1)*0.7"
+      },
+      {
+       "kind": "rect",
+       "x": 530,
+       "y": 372,
+       "w": 124,
+       "h": 134,
+       "color": "#94a3b8",
+       "fill": false,
+       "lineWidth": 4
+      },
+      {
+       "kind": "rect",
+       "x": 530,
+       "y": 300,
+       "w": 140,
+       "h": 10,
+       "color": "#64748b"
+      },
+      {
+       "kind": "text",
+       "x": 270,
+       "y": 475,
+       "text": "{Ta:1} °C",
+       "size": 22
+      },
+      {
+       "kind": "text",
+       "x": 530,
+       "y": 475,
+       "text": "{Tb:1} °C",
+       "size": 22
+      },
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 540,
+       "text": "Room: {Troom:0} °C",
+       "size": 13,
+       "color": "#94a3b8"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "seesaw",
+   "title": "Seesaw balance",
+   "category": "custom",
+   "description": "Torque and the principle of moments.",
+   "expectedBehavior": "30 kg × 1.5 m beats 20 kg × 2 m, so the left side goes down until it hits the ground.",
+   "prompt": "A seesaw with a 30 kg child and a 20 kg child",
+   "sketch": [],
+   "config": {
+    "version": 1,
+    "title": "Seesaw balance",
+    "simulationType": "custom",
+    "description": "Two children on a seesaw: torque decides which way it tips.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [],
+    "connections": [],
+    "parameters": {},
+    "assumptions": [
+     "The plank is uniform, 5 m long, and balanced on its own.",
+     "Children are point masses; motion is damped.",
+     "Tilt is limited to 15° by the ground."
+    ],
+    "ambiguities": [],
+    "explanation": "A seesaw turns about its pivot. Each child's weight makes a torque equal to weight × distance from the pivot. The side with the bigger torque goes down; equal torques balance, even if the masses differ.",
+    "principles": [
+     {
+      "name": "Torque",
+      "formula": "τ = F × d = m g d",
+      "description": "Sitting further out multiplies the turning effect of the same weight."
+     },
+     {
+      "name": "Principle of moments",
+      "formula": "m₁ d₁ = m₂ d₂",
+      "description": "The seesaw balances when the torques on each side are equal."
+     }
+    ],
+    "suggestedExperiments": [
+     "Drag the right child's distance slider to the green ring to balance it.",
+     "Make the children equal mass but sit at different distances.",
+     "Try a 100 kg adult close to the pivot."
+    ],
+    "whatIf": [
+     {
+      "question": "What if the lighter child sat at the very end?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "d2",
+        "value": 2.5
+       }
+      ],
+      "prediction": "20 kg × 2.5 m = 50 kg·m beats 30 kg × 1.5 m = 45 kg·m, so the right side goes down."
+     }
+    ],
+    "recognized": [],
+    "confidence": 1,
+    "fidelity": "educational",
+    "source": "example",
+    "model": {
+     "constants": [
+      {
+       "id": "m1",
+       "label": "Left child mass",
+       "unit": "kg",
+       "value": 30,
+       "min": 5,
+       "max": 100,
+       "step": 1
+      },
+      {
+       "id": "d1",
+       "label": "Left child distance from pivot",
+       "unit": "m",
+       "value": 1.5,
+       "min": 0.2,
+       "max": 2.5,
+       "step": 0.05
+      },
+      {
+       "id": "m2",
+       "label": "Right child mass",
+       "unit": "kg",
+       "value": 20,
+       "min": 5,
+       "max": 100,
+       "step": 1
+      },
+      {
+       "id": "d2",
+       "label": "Right child distance from pivot",
+       "unit": "m",
+       "value": 2,
+       "min": 0.2,
+       "max": 2.5,
+       "step": 0.05
+      },
+      {
+       "id": "g",
+       "label": "Gravity",
+       "unit": "m/s²",
+       "value": 9.81,
+       "min": 1,
+       "max": 25,
+       "step": 0.01
+      }
+     ],
+     "variables": [
+      {
+       "id": "th",
+       "label": "Tilt",
+       "unit": "rad",
+       "initial": 0,
+       "rate": "w",
+       "min": -0.2618,
+       "max": 0.2618,
+       "chart": false
+      },
+      {
+       "id": "w",
+       "label": "Angular velocity",
+       "unit": "rad/s",
+       "initial": 0,
+       "rate": "abs(th) >= 0.2617 && th*tau > 0 ? 0 : tau/I - 0.6*w",
+       "chart": false
+      }
+     ],
+     "derived": [
+      {
+       "id": "tau",
+       "label": "Net torque (left side down +)",
+       "unit": "N·m",
+       "expr": "g*(m1*d1 - m2*d2)*cos(th)",
+       "chart": true
+      },
+      {
+       "id": "I",
+       "label": "Moment of inertia",
+       "unit": "kg·m²",
+       "expr": "m1*d1^2 + m2*d2^2 + 42"
+      },
+      {
+       "id": "tilt",
+       "label": "Tilt angle",
+       "unit": "°",
+       "expr": "deg(th)",
+       "chart": true
+      },
+      {
+       "id": "balance",
+       "label": "Right child's balance distance",
+       "unit": "m",
+       "expr": "m1*d1/m2"
+      },
+      {
+       "id": "r1",
+       "label": "r1",
+       "expr": "10 + sqrt(m1)*2.5"
+      },
+      {
+       "id": "r2",
+       "label": "r2",
+       "expr": "10 + sqrt(m2)*2.5"
+      }
+     ],
+     "events": [
+      {
+       "when": "abs(th) >= 0.2617",
+       "set": [
+        {
+         "variable": "w",
+         "value": 0
+        }
+       ],
+       "message": "Thunk! One end hit the ground"
+      }
+     ],
+     "shapes": [
+      {
+       "kind": "line",
+       "x": 40,
+       "y": 474,
+       "x2": 760,
+       "y2": 474,
+       "color": "#334155",
+       "lineWidth": 3
+      },
+      {
+       "kind": "rect",
+       "x": 400,
+       "y": 450,
+       "w": 26,
+       "h": 48,
+       "color": "#64748b"
+      },
+      {
+       "kind": "circle",
+       "x": 400,
+       "y": 420,
+       "r": 12,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "line",
+       "x": "400 - 300*cos(th)",
+       "y": "420 + 300*sin(th)",
+       "x2": "400 + 300*cos(th)",
+       "y2": "420 - 300*sin(th)",
+       "color": "#d6a76c",
+       "lineWidth": 10
+      },
+      {
+       "kind": "circle",
+       "x": "400 - d1*120*cos(th)",
+       "y": "420 + d1*120*sin(th) - r1 - 6",
+       "r": "r1",
+       "color": "#22d3ee"
+      },
+      {
+       "kind": "circle",
+       "x": "400 + d2*120*cos(th)",
+       "y": "420 - d2*120*sin(th) - r2 - 6",
+       "r": "r2",
+       "color": "#fbbf24"
+      },
+      {
+       "kind": "text",
+       "x": "400 - d1*120*cos(th)",
+       "y": "420 + d1*120*sin(th) - 2*r1 - 22",
+       "text": "{m1:0} kg",
+       "size": 13
+      },
+      {
+       "kind": "text",
+       "x": "400 + d2*120*cos(th)",
+       "y": "420 - d2*120*sin(th) - 2*r2 - 22",
+       "text": "{m2:0} kg",
+       "size": 13
+      },
+      {
+       "kind": "circle",
+       "x": "400 + balance*120*cos(th)",
+       "y": "420 - balance*120*sin(th)",
+       "r": 6,
+       "color": "#34d399",
+       "fill": false,
+       "lineWidth": 3,
+       "visible": "balance <= 2.5"
+      },
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 90,
+       "text": "Net torque: {tau:0} N·m",
+       "size": 16
+      },
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 118,
+       "text": "Balance: move the right child to {balance:2} m (green ring)",
+       "size": 13,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 540,
+       "text": "Tilt {tilt:1}°",
+       "size": 13,
+       "color": "#94a3b8"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "epidemic",
+   "title": "Epidemic (SIR)",
+   "category": "custom",
+   "description": "An infection spreading through a town.",
+   "expectedBehavior": "With R₀ = 3 the outbreak peaks, then fades once about two thirds have been infected.",
+   "prompt": "An epidemic in a town of 1000 people",
+   "sketch": [],
+   "config": {
+    "version": 1,
+    "title": "Epidemic spread (SIR model)",
+    "simulationType": "custom",
+    "description": "How an infection spreads through a town and then burns out.",
+    "world": {
+     "width": 800,
+     "height": 600
+    },
+    "objects": [],
+    "connections": [],
+    "parameters": {
+     "timeScale": 6
+    },
+    "assumptions": [
+     "Everyone mixes evenly; recovered people stay immune.",
+     "Time is in days."
+    ],
+    "ambiguities": [],
+    "explanation": "The SIR model splits a population into Susceptible, Infected and Recovered. Infections grow while each case infects more than one person (effective R > 1). As susceptible people run out, R drops below 1 and the outbreak fades.",
+    "principles": [
+     {
+      "name": "SIR equations",
+      "formula": "dS/dt = −βSI/N, dI/dt = βSI/N − γI, dR/dt = γI",
+      "description": "Infection needs contact between susceptible and infected people; recovery removes cases at rate γ."
+     },
+     {
+      "name": "Basic reproduction number",
+      "formula": "R₀ = β / γ",
+      "description": "If R₀ > 1 the infection spreads; vaccinating more than 1 − 1/R₀ of people stops it."
+     }
+    ],
+    "suggestedExperiments": [
+     "Halve β (social distancing) and watch the peak flatten.",
+     "Raise γ (faster recovery).",
+     "Set β below γ so R₀ < 1."
+    ],
+    "whatIf": [
+     {
+      "question": "What if people halved their contacts?",
+      "operations": [
+       {
+        "op": "set_parameter",
+        "key": "beta",
+        "value": 0.15
+       }
+      ],
+      "prediction": "R₀ falls from 3 to 1.5: the peak is much lower and later, and fewer people are ever infected."
+     }
+    ],
+    "recognized": [],
+    "confidence": 1,
+    "fidelity": "educational",
+    "source": "example",
+    "model": {
+     "constants": [
+      {
+       "id": "N",
+       "label": "Population",
+       "value": 1000,
+       "min": 100,
+       "max": 10000,
+       "step": 100
+      },
+      {
+       "id": "beta",
+       "label": "Infection rate β",
+       "unit": "/day",
+       "value": 0.3,
+       "min": 0.01,
+       "max": 1,
+       "step": 0.01
+      },
+      {
+       "id": "gamma",
+       "label": "Recovery rate γ",
+       "unit": "/day",
+       "value": 0.1,
+       "min": 0.01,
+       "max": 0.5,
+       "step": 0.01
+      },
+      {
+       "id": "I0",
+       "label": "Initially infected",
+       "value": 5,
+       "min": 1,
+       "max": 100,
+       "step": 1
+      }
+     ],
+     "variables": [
+      {
+       "id": "S",
+       "label": "Susceptible",
+       "initial": "N - I0",
+       "rate": "-beta*S*I/N",
+       "min": 0
+      },
+      {
+       "id": "I",
+       "label": "Infected",
+       "initial": "I0",
+       "rate": "beta*S*I/N - gamma*I",
+       "min": 0
+      },
+      {
+       "id": "R",
+       "label": "Recovered",
+       "initial": 0,
+       "rate": "gamma*I",
+       "min": 0
+      }
+     ],
+     "derived": [
+      {
+       "id": "R0",
+       "label": "Basic reproduction number R₀",
+       "expr": "beta/gamma"
+      },
+      {
+       "id": "herd",
+       "label": "Herd-immunity threshold",
+       "unit": "%",
+       "expr": "R0 > 1 ? 100*(1 - 1/R0) : 0"
+      },
+      {
+       "id": "Reff",
+       "label": "Effective R right now",
+       "expr": "R0*S/N"
+      }
+     ],
+     "events": [
+      {
+       "when": "Reff < 1 && I > 1",
+       "message": "Each case now infects fewer than one person: the outbreak is shrinking",
+       "once": true
+      }
+     ],
+     "stopWhen": "t > 300 || (t > 10 && I < 0.5)",
+     "shapes": [
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 60,
+       "text": "Day {t:0}   ·   R₀ = {R0:2}   ·   effective R = {Reff:2}",
+       "size": 15
+      },
+      {
+       "kind": "line",
+       "x": 160,
+       "y": 500,
+       "x2": 640,
+       "y2": 500,
+       "color": "#334155",
+       "lineWidth": 2
+      },
+      {
+       "kind": "rect",
+       "x": 250,
+       "y": "500 - 190*S/N",
+       "w": 90,
+       "h": "380*S/N",
+       "color": "#22d3ee"
+      },
+      {
+       "kind": "rect",
+       "x": 400,
+       "y": "500 - 190*I/N",
+       "w": 90,
+       "h": "380*I/N",
+       "color": "#fb7185"
+      },
+      {
+       "kind": "rect",
+       "x": 550,
+       "y": "500 - 190*R/N",
+       "w": 90,
+       "h": "380*R/N",
+       "color": "#34d399"
+      },
+      {
+       "kind": "text",
+       "x": 250,
+       "y": "488 - 380*S/N",
+       "text": "{S:0}",
+       "size": 13
+      },
+      {
+       "kind": "text",
+       "x": 400,
+       "y": "488 - 380*I/N",
+       "text": "{I:0}",
+       "size": 13
+      },
+      {
+       "kind": "text",
+       "x": 550,
+       "y": "488 - 380*R/N",
+       "text": "{R:0}",
+       "size": 13
+      },
+      {
+       "kind": "text",
+       "x": 250,
+       "y": 520,
+       "label": "Susceptible",
+       "size": 13,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "text",
+       "x": 400,
+       "y": 520,
+       "label": "Infected",
+       "size": 13,
+       "color": "#94a3b8"
+      },
+      {
+       "kind": "text",
+       "x": 550,
+       "y": 520,
+       "label": "Recovered",
+       "size": 13,
+       "color": "#94a3b8"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
